@@ -24,6 +24,9 @@ async function leaveStaleLoginPage() {
   const alive = await probeSession().catch(() => null);
   if (alive === true && hasLoginForm() && !loginFormEngaged()) {
     location.replace(`${ACADEMY_BASE_URL}${ACADEMY_PROFILE_PATH}`);
+  } else if (alive === false && hasLoginForm() && !loginFormEngaged()) {
+    // The probe started a fresh server session, so this restored form's CSRF token is stale.
+    location.reload();
   }
 }
 
