@@ -9,6 +9,9 @@
   "background": {
     "service_worker": "background/background.js"
   },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
   "permissions": ["cookies", "storage", "downloads", "alarms"],
   "host_permissions": [
     "https://www.pesuacademy.com/*",
