@@ -1,5 +1,5 @@
 import { createBulkDownloadZip, downloadNotificationFiles } from './downloadHelper.js';
-import { blobToDataUrl } from './blobEncoding.js';
+import { blobToDownloadUrl } from './blobEncoding.js';
 import { CONTENT_TYPE_IDS } from './pesuAPI.js';
 import { DEFAULT_MERGE_MODE } from './mergeModes.js';
 
@@ -42,7 +42,7 @@ export async function handleBulkDownload(selectedItems, contentTypes, mergeOptio
       mergeMode
     });
     
-    const dataUrl = await blobToDataUrl(result.blob, 'application/zip');
+    const dataUrl = await blobToDownloadUrl(result.blob, 'application/zip');
 
     chrome.downloads.download({
       url: dataUrl,
@@ -113,7 +113,7 @@ export async function handleNotificationDownload(notification, sendResponse) {
 
     for (const file of files) {
       try {
-        const dataUrl = await blobToDataUrl(file.blob, file.mimeType || 'application/octet-stream');
+        const dataUrl = await blobToDownloadUrl(file.blob, file.mimeType || 'application/octet-stream');
         await triggerChromeDownload(dataUrl, file.filename);
         downloadedCount++;
       } catch (error) {

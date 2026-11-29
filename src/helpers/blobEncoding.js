@@ -22,3 +22,18 @@ export async function blobToDataUrl(blob, mimeType) {
 
   return parts.join('');
 }
+
+const OBJECT_URL_LIFETIME_MS = 5 * 60 * 1000;
+
+// A URL that chrome.downloads.download accepts in both browsers. Chrome's service
+// worker has no URL.createObjectURL, so it gets a data URL; Firefox refuses data
+// URLs for downloads ("Access denied for URL data:"), so it gets a blob URL.
+export async function blobToDownloadUrl(blob, mimeType) {
+  if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    const typed = mimeType && blob.type !== mimeType ? new Blob([blob], { type: mimeType }) : blob;
+    const url = URL.createObjectURL(typed);
+    setTimeout(() => URL.revokeObjectURL(url), OBJECT_URL_LIFETIME_MS);
+    return url;
+  }
+  return blobToDataUrl(blob, mimeType);
+}
