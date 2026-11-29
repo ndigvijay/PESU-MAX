@@ -57,3 +57,10 @@ describe("createZipWriter", () => {
     expect(Object.keys(zip.files)).toEqual([]);
   });
 });
+
+describe("zipDateStamp", () => {
+  it("formats the zip name's date readably", async () => {
+    const { zipDateStamp } = await import("../src/helpers/downloadController.js");
+    expect(zipDateStamp(new Date(2026, 10, 29, 9, 5))).toBe("2026-11-29_0905");
+  });
+});

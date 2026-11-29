@@ -35,6 +35,23 @@ function startDownload(options) {
   });
 }
 
+// Where the browser saved a finished download (the user may pick another folder or
+// name in the Save dialog).
+async function savedFilePath(downloadId) {
+  try {
+    const [item] = await chrome.downloads.search({ id: downloadId });
+    return item?.filename || null;
+  } catch {
+    return null;
+  }
+}
+
+// "2026-11-29_1239": readable, and sorts by date.
+export function zipDateStamp(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}_${pad(date.getHours())}${pad(date.getMinutes())}`;
+}
+
 export async function runBulkDownload({ selectedItems, contentTypes, mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE }, onProgress) {
   if (!selectedItems || selectedItems.length === 0) {
     throw new Error("No items selected");
@@ -54,9 +71,10 @@ export async function runBulkDownload({ selectedItems, contentTypes, mergeOption
   // left open for a while doesn't lose the zip.
   const url = await blobToDownloadUrl(result.blob, 'application/zip', { autoRevoke: false });
   try {
-    const downloadId = await startDownload({ url, filename: `PESU_Materials_${Date.now()}.zip`, saveAs: true });
+    const filename = `PESU_Materials_${zipDateStamp()}.zip`;
+    const downloadId = await startDownload({ url, filename, saveAs: true, conflictAction: 'uniquify' });
     await waitForDownloadToFinish(downloadId);
-    return { success: true, downloadId, stats: result.stats };
+    return { success: true, downloadId, savedTo: (await savedFilePath(downloadId)) || filename, stats: result.stats };
   } finally {
     revokeDownloadUrl(url);
   }

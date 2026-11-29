@@ -123,6 +123,11 @@ const DownloadProgressDialog = ({ open, onClose }) => {
             {downloadResult.success ? (
               <Alert severity="success" sx={successAlertSx}>
                 Successfully downloaded {downloadResult.stats?.downloadedFiles ?? downloadResult.stats?.successful ?? 0} files!
+                {downloadResult.savedTo && (
+                  <Typography variant="body2" sx={{ mt: 0.5, fontSize: '11px', color: theme.colors.onSolid, wordBreak: 'break-all' }}>
+                    Saved to <strong>{downloadResult.savedTo}</strong>
+                  </Typography>
+                )}
                 {mergedEntries.length > 0 && (
                   <Box sx={{ mt: 1 }}>
                     <Typography variant="body2" sx={{ fontSize: '11px', color: theme.colors.onSolid }}>
