@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { createZipWriter } from './zipWriter.js';
 import { PDFDocument } from 'pdf-lib';
 import {
   fetchPesu,
@@ -33,23 +34,6 @@ const CONTENT_TYPE_TO_EXT = {
   'application/zip': '.zip'
 };
 
-// File types that are already compressed 
-const ALREADY_COMPRESSED_EXTENSIONS = new Set([
-  '.pdf',
-  '.pptx',
-  '.ppt',
-  '.docx',
-  '.xlsx',
-  '.xls',
-  '.zip',
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.gif',
-  '.mp4',
-  '.mp3'
-]);
-
 const MERGEABLE_CONTENT_TYPES = [
   { id: CONTENT_TYPE_IDS.slides, key: 'slides', name: CONTENT_TYPE_NAMES[CONTENT_TYPE_IDS.slides] },
   { id: CONTENT_TYPE_IDS.notes, key: 'notes', name: CONTENT_TYPE_NAMES[CONTENT_TYPE_IDS.notes] },
@@ -65,11 +49,6 @@ const DEFAULT_MERGE_OPTIONS = {
   qb: false,
   qa: false
 };
-
-function isAlreadyCompressedExt(extension) {
-  if (!extension) return false;
-  return ALREADY_COMPRESSED_EXTENSIONS.has(extension.toLowerCase());
-}
 
 function normalizeExtension(extension) {
   if (typeof extension !== 'string' || !extension.trim()) {
@@ -372,14 +351,10 @@ function formatTopicErrorMessage(error) {
   return message;
 }
 
-async function addFileToZip(zip, filePath, blob, extension) {
-  const arrayBuffer = await blob.arrayBuffer();
-  const useStore = isAlreadyCompressedExt(extension);
-  const fileOptions = useStore
-    ? { binary: true, compression: 'STORE' }
-    : { binary: true, compression: 'DEFLATE', compressionOptions: { level: 4 } };
-
-  zip.file(filePath, arrayBuffer, fileOptions);
+// The zip writer keeps a reference to the file's Blob rather than copying its
+// bytes into JavaScript memory (see zipWriter.js).
+async function addFileToZip(zip, filePath, blob) {
+  await zip.add(filePath, blob);
 }
 
 async function hashBlob(blob) {
@@ -540,7 +515,7 @@ async function getClassMaterialFile(subjectId, unitId, classId, classNo, content
 export async function createBulkDownloadZip(selectedItems, progressCallback, contentTypes = [2], options = {}) {
   const { mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE } = options;
   const normalizedMergeMode = normalizeMergeMode(mergeMode);
-  const zip = new JSZip();
+  const zip = createZipWriter();
   const normalizedMergeOptions = normalizeMergeOptions(mergeOptions, mergeSlides);
   const enabledMergeContentTypes = getEnabledMergeContentTypes(contentTypes, normalizedMergeOptions);
   const enabledMergeContentTypeIds = new Set(enabledMergeContentTypes.map((contentType) => contentType.id));
@@ -960,11 +935,7 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
     });
   }
 
-  const zipBlob = await zip.generateAsync({
-    type: 'blob',
-    compression: 'DEFLATE',
-    compressionOptions: { level: 4 }
-  });
+  const zipBlob = zip.finish();
 
   const totalMergedFiles = Object.values(mergedSubjectsByType)
     .reduce((count, mergedCount) => count + mergedCount, 0);

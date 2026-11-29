@@ -21,7 +21,9 @@ chrome.runtime.onConnect.addListener((port) => {
     if (message?.type === "hello") {
       port.postMessage({ type: "ready" });
     } else if (message?.type === "chunk") {
-      parts.push(base64ToBytes(message.data));
+      // Wrap each chunk in a Blob right away: the browser keeps blob data outside this
+      // page's memory (on disk if it is large), so a 2 GB zip doesn't pile up here.
+      parts.push(new Blob([base64ToBytes(message.data)]));
       port.postMessage({ type: "ack" });
     } else if (message?.type === "finish") {
       const url = URL.createObjectURL(new Blob(parts, { type: message.mimeType || "application/octet-stream" }));
