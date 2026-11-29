@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import { createZipWriter } from './zipWriter.js';
 import { downloadTasksFor } from './downloadTasks.js';
+import { materialFolderPath, mergedPdfPath } from './zipLayout.js';
 import { PDFDocument } from 'pdf-lib';
 import {
   fetchPesu,
@@ -266,29 +267,12 @@ async function inspectBlobFileType(blob, reportedExtension = '') {
 }
 
 function buildIndividualFilePath(item, contentTypeName, fileResult, fileNumber, totalFilesInClass, options = {}) {
-  const { subjectName, unitNumber, className, classIndex } = item;
-  const { flattenIntoContentFolder = false, extensionOverride = fileResult.extension } = options;
-  const safeFolderName = sanitizeFilename(subjectName);
-  const contentFolder = sanitizeFilename(contentTypeName);
+  const { subjectName, subjectCode, unitNumber, className, classIndex } = item;
+  const { extensionOverride = fileResult.extension } = options;
   const numberingPrefix = `${unitNumber}.${classIndex || 1}.${fileNumber}`;
-
-  let baseFileName;
-  if (fileResult.name) {
-    baseFileName = `${numberingPrefix}_${sanitizeFilename(fileResult.name)}`;
-  } else if (totalFilesInClass > 1) {
-    baseFileName = `${numberingPrefix}_${sanitizeFilename(className)}`;
-  } else {
-    baseFileName = `${numberingPrefix}_${sanitizeFilename(className)}`;
-  }
-
-  const safeFileName = baseFileName + extensionOverride;
-
-  if (contentFolder === 'QA' || contentFolder === 'QB' || flattenIntoContentFolder) {
-    return `${safeFolderName}/${contentFolder}/${safeFileName}`;
-  }
-
-  const unitFolder = String(unitNumber || 1);
-  return `${safeFolderName}/${unitFolder}/${contentFolder}/${safeFileName}`;
+  const baseFileName = `${numberingPrefix}_${sanitizeFilename(fileResult.name || className)}`;
+  const folder = materialFolderPath({ subjectName, subjectCode, unitNumber, contentTypeName });
+  return `${folder}/${baseFileName}${extensionOverride || ''}`;
 }
 
 function normalizeMergeOptions(mergeOptions = {}, mergeSlides = false) {
@@ -311,21 +295,6 @@ function buildMergeGroupKey(subjectId, unitId, contentType, mergeMode) {
   return normalizeMergeMode(mergeMode) === MERGE_MODES.unit
     ? `${subjectId}:${unitId}:${contentType}`
     : `${subjectId}:${contentType}`;
-}
-
-function buildMergedContentFilePath(subjectName, subjectCode, unitName, unitId, contentTypeName, mergeMode) {
-  const safeFolderName = sanitizeFilename(subjectName);
-  const safeContentFolder = sanitizeFilename(contentTypeName);
-  const unitLabel = String(unitName || '').trim() ? sanitizeFilename(unitName) : `Unit_${unitId}`;
-  const mergedFileName = normalizeMergeMode(mergeMode) === MERGE_MODES.unit
-    ? (subjectCode
-      ? `${sanitizeFilename(subjectCode)}_${unitLabel}_Merged_${safeContentFolder}.pdf`
-      : `${unitLabel}_Merged_${safeContentFolder}.pdf`)
-    : (subjectCode
-      ? `${sanitizeFilename(subjectCode)}_Merged_${safeContentFolder}.pdf`
-      : `${safeFolderName}_Merged_${safeContentFolder}.pdf`);
-
-  return `${safeFolderName}/${safeContentFolder}/${mergedFileName}`;
 }
 
 function getFilenameFromPath(filePath) {
@@ -534,6 +503,7 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
             subjectName: item.subjectName,
             unitId: normalizedMergeMode === MERGE_MODES.unit ? item.unitId : null,
             unitName: normalizedMergeMode === MERGE_MODES.unit ? item.unitName : null,
+            unitNumber: normalizedMergeMode === MERGE_MODES.unit ? item.unitNumber : null,
             contentType: mergeContentType.id,
             contentTypeName: mergeContentType.name,
             files: []
@@ -668,7 +638,6 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
           fileNumber,
           filesArray.length,
           {
-            flattenIntoContentFolder: isMergeSelectedType,
             extensionOverride: resolvedExtension || fileResult.extension
           }
         );
@@ -884,14 +853,13 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
           return;
         }
 
-        const mergedFilePath = buildMergedContentFilePath(
-          subjectGroup.subjectName,
-          subjectGroup.subjectCode,
-          subjectGroup.unitName,
-          subjectGroup.unitId,
-          subjectGroup.contentTypeName,
-          normalizedMergeMode
-        );
+        const mergedFilePath = mergedPdfPath({
+          scope: normalizedMergeMode === MERGE_MODES.unit ? 'unit' : 'subject',
+          subjectName: subjectGroup.subjectName,
+          subjectCode: subjectGroup.subjectCode,
+          unitNumber: subjectGroup.unitNumber,
+          contentTypeName: subjectGroup.contentTypeName
+        });
         await addFileToZip(zip, mergedFilePath, mergeResult.blob, '.pdf');
         totalFiles++;
         mergedSubjectsByType[subjectGroup.contentTypeName] = (mergedSubjectsByType[subjectGroup.contentTypeName] || 0) + 1;
