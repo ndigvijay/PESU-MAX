@@ -12,7 +12,7 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   },
-  "permissions": ["cookies", "storage", "downloads", "alarms"],
+  "permissions": ["cookies", "storage", "downloads", "alarms", "offscreen"],
   "host_permissions": [
     "https://www.pesuacademy.com/*",
     "https://files.pesuacademy.com/*",
