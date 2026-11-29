@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { downloadTasksFor } from "../../src/helpers/downloadTasks.js";
 import {
   fetchPesuData as fetchPesuDataApi,
   fetchSemesters as fetchSemestersApi,
@@ -59,7 +60,8 @@ export const downloadSelectedMaterials = createAsyncThunk(
                   unitNumber: unitIndex + 1,
                   classId: cls.id,
                   className: cls.className,
-                  classIndex: classIndexInUnit
+                  classIndex: classIndexInUnit,
+                  resourceCounts: cls.resourceCounts
                 });
               }
             }
@@ -83,7 +85,7 @@ export const downloadSelectedMaterials = createAsyncThunk(
           ? `${item.subjectId}:${item.unitId}`
           : item.subjectId)).size * enabledMergeTypes.length
         : 0;
-      const totalOperations = (selectedItems.length * contentTypes.length) + mergeGroupCount;
+      const totalOperations = downloadTasksFor(selectedItems, contentTypes).length + mergeGroupCount;
 
       dispatch(setDownloadProgress({
         current: 0,

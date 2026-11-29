@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import { createZipWriter } from './zipWriter.js';
+import { downloadTasksFor } from './downloadTasks.js';
 import { PDFDocument } from 'pdf-lib';
 import {
   fetchPesu,
@@ -542,17 +543,13 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
     }
   }
 
-  const downloadOperations = selectedItems.length * contentTypes.length;
+  // Create download tasks for each item and content type combination
+  const downloadTasks = downloadTasksFor(selectedItems, contentTypes);
+  const skippedEmpty = selectedItems.length * contentTypes.length - downloadTasks.length;
+  const downloadOperations = downloadTasks.length;
   const totalOperations = downloadOperations + subjectMergeGroups.size;
   let completed = 0;
 
-  // Create download tasks for each item and content type combination
-  const downloadTasks = [];
-  for (const item of selectedItems) {
-    for (const contentType of contentTypes) {
-      downloadTasks.push({ item, contentType });
-    }
-  }
 
   let textPdfCount = 0;
   let textHtmlFallbackCount = 0;
@@ -957,6 +954,7 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
       duplicateSourceFilesByType,
       totalMergedFiles,
       textPdfCount,
+      skippedEmpty,
       ...(textHtmlFallbackCount > 0 ? { textHtmlFallbackCount } : {}),
       contentTypes: contentTypes.map(ct => CONTENT_TYPE_NAMES[ct] || ct)
     }
