@@ -27,3 +27,5 @@ export const RESOURCE_CHECK_RUNNING_KEY = "resourceCheckRunning";
 export const ACADEMIC_REFRESH_DUE_AT_KEY = "academicDataRefreshDueAt";
 export const LIBRARY_PAPER_LINKS_KEY = "libraryPaperLinks";
 export const LIBRARY_PAPER_CHECKED_AT_KEY = "libraryPaperCheckedAt";
+// true while the last Academy page the user loaded was a signed-in page.
+export const ACADEMY_SIGNED_IN_KEY = "academySignedIn";

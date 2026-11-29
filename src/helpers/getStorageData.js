@@ -291,7 +291,8 @@ export async function getAllPESUDataNested() {
       classes: (unit.classes || []).map(cls => ({
         id: cls.id,
         className: cls.className,
-        classType: cls.classType
+        classType: cls.classType,
+        resourceCounts: cls.resourceCounts
       }))
     }))
   }));

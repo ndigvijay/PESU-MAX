@@ -943,6 +943,11 @@ html[data-pesu-max-dark] .MuiBackdrop-root {
   background-color: var(--pesu-max-ui-scrim);
 }
 
+/* The PESU-MAX side panel keeps Academy visible beside it, as in light mode. */
+html[data-pesu-max-dark] .MuiDrawer-root > .MuiBackdrop-root {
+  background-color: transparent;
+}
+
 html[data-pesu-max-dark] .MuiAccordionSummary-root,
 html[data-pesu-max-dark] .MuiAccordionDetails-root {
   background-color: transparent;
@@ -1140,9 +1145,12 @@ html[data-pesu-max-dark] .MuiToggleButton-root {
   border-color: var(--pesu-max-ui-border);
 }
 
-html[data-pesu-max-dark] .MuiToggleButton-root.Mui-selected {
-  background-color: var(--pesu-max-ui-primary-tint);
-  color: var(--pesu-max-ui-text);
+/* A faint tint was too close to the unselected buttons to tell apart. */
+html[data-pesu-max-dark] .MuiToggleButton-root.Mui-selected,
+html[data-pesu-max-dark] .MuiToggleButton-root.Mui-selected:hover {
+  background-color: var(--pesu-max-ui-primary);
+  border-color: var(--pesu-max-ui-primary);
+  color: var(--pesu-max-ui-on-primary);
 }
 
 html[data-pesu-max-dark] .MuiTabs-indicator {

@@ -1,4 +1,7 @@
 import JSZip from 'jszip';
+import { createZipWriter } from './zipWriter.js';
+import { downloadTasksFor } from './downloadTasks.js';
+import { materialFolderPath, mergedPdfPath } from './zipLayout.js';
 import { PDFDocument } from 'pdf-lib';
 import {
   fetchPesu,
@@ -33,23 +36,6 @@ const CONTENT_TYPE_TO_EXT = {
   'application/zip': '.zip'
 };
 
-// File types that are already compressed 
-const ALREADY_COMPRESSED_EXTENSIONS = new Set([
-  '.pdf',
-  '.pptx',
-  '.ppt',
-  '.docx',
-  '.xlsx',
-  '.xls',
-  '.zip',
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.gif',
-  '.mp4',
-  '.mp3'
-]);
-
 const MERGEABLE_CONTENT_TYPES = [
   { id: CONTENT_TYPE_IDS.slides, key: 'slides', name: CONTENT_TYPE_NAMES[CONTENT_TYPE_IDS.slides] },
   { id: CONTENT_TYPE_IDS.notes, key: 'notes', name: CONTENT_TYPE_NAMES[CONTENT_TYPE_IDS.notes] },
@@ -65,11 +51,6 @@ const DEFAULT_MERGE_OPTIONS = {
   qb: false,
   qa: false
 };
-
-function isAlreadyCompressedExt(extension) {
-  if (!extension) return false;
-  return ALREADY_COMPRESSED_EXTENSIONS.has(extension.toLowerCase());
-}
 
 function normalizeExtension(extension) {
   if (typeof extension !== 'string' || !extension.trim()) {
@@ -286,29 +267,12 @@ async function inspectBlobFileType(blob, reportedExtension = '') {
 }
 
 function buildIndividualFilePath(item, contentTypeName, fileResult, fileNumber, totalFilesInClass, options = {}) {
-  const { subjectName, unitNumber, className, classIndex } = item;
-  const { flattenIntoContentFolder = false, extensionOverride = fileResult.extension } = options;
-  const safeFolderName = sanitizeFilename(subjectName);
-  const contentFolder = sanitizeFilename(contentTypeName);
+  const { subjectName, subjectCode, unitNumber, className, classIndex } = item;
+  const { extensionOverride = fileResult.extension } = options;
   const numberingPrefix = `${unitNumber}.${classIndex || 1}.${fileNumber}`;
-
-  let baseFileName;
-  if (fileResult.name) {
-    baseFileName = `${numberingPrefix}_${sanitizeFilename(fileResult.name)}`;
-  } else if (totalFilesInClass > 1) {
-    baseFileName = `${numberingPrefix}_${sanitizeFilename(className)}`;
-  } else {
-    baseFileName = `${numberingPrefix}_${sanitizeFilename(className)}`;
-  }
-
-  const safeFileName = baseFileName + extensionOverride;
-
-  if (contentFolder === 'QA' || contentFolder === 'QB' || flattenIntoContentFolder) {
-    return `${safeFolderName}/${contentFolder}/${safeFileName}`;
-  }
-
-  const unitFolder = String(unitNumber || 1);
-  return `${safeFolderName}/${unitFolder}/${contentFolder}/${safeFileName}`;
+  const baseFileName = `${numberingPrefix}_${sanitizeFilename(fileResult.name || className)}`;
+  const folder = materialFolderPath({ subjectName, subjectCode, unitNumber, contentTypeName });
+  return `${folder}/${baseFileName}${extensionOverride || ''}`;
 }
 
 function normalizeMergeOptions(mergeOptions = {}, mergeSlides = false) {
@@ -331,21 +295,6 @@ function buildMergeGroupKey(subjectId, unitId, contentType, mergeMode) {
   return normalizeMergeMode(mergeMode) === MERGE_MODES.unit
     ? `${subjectId}:${unitId}:${contentType}`
     : `${subjectId}:${contentType}`;
-}
-
-function buildMergedContentFilePath(subjectName, subjectCode, unitName, unitId, contentTypeName, mergeMode) {
-  const safeFolderName = sanitizeFilename(subjectName);
-  const safeContentFolder = sanitizeFilename(contentTypeName);
-  const unitLabel = String(unitName || '').trim() ? sanitizeFilename(unitName) : `Unit_${unitId}`;
-  const mergedFileName = normalizeMergeMode(mergeMode) === MERGE_MODES.unit
-    ? (subjectCode
-      ? `${sanitizeFilename(subjectCode)}_${unitLabel}_Merged_${safeContentFolder}.pdf`
-      : `${unitLabel}_Merged_${safeContentFolder}.pdf`)
-    : (subjectCode
-      ? `${sanitizeFilename(subjectCode)}_Merged_${safeContentFolder}.pdf`
-      : `${safeFolderName}_Merged_${safeContentFolder}.pdf`);
-
-  return `${safeFolderName}/${safeContentFolder}/${mergedFileName}`;
 }
 
 function getFilenameFromPath(filePath) {
@@ -372,14 +321,10 @@ function formatTopicErrorMessage(error) {
   return message;
 }
 
-async function addFileToZip(zip, filePath, blob, extension) {
-  const arrayBuffer = await blob.arrayBuffer();
-  const useStore = isAlreadyCompressedExt(extension);
-  const fileOptions = useStore
-    ? { binary: true, compression: 'STORE' }
-    : { binary: true, compression: 'DEFLATE', compressionOptions: { level: 4 } };
-
-  zip.file(filePath, arrayBuffer, fileOptions);
+// The zip writer keeps a reference to the file's Blob rather than copying its
+// bytes into JavaScript memory (see zipWriter.js).
+async function addFileToZip(zip, filePath, blob) {
+  await zip.add(filePath, blob);
 }
 
 async function hashBlob(blob) {
@@ -540,7 +485,7 @@ async function getClassMaterialFile(subjectId, unitId, classId, classNo, content
 export async function createBulkDownloadZip(selectedItems, progressCallback, contentTypes = [2], options = {}) {
   const { mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE } = options;
   const normalizedMergeMode = normalizeMergeMode(mergeMode);
-  const zip = new JSZip();
+  const zip = createZipWriter();
   const normalizedMergeOptions = normalizeMergeOptions(mergeOptions, mergeSlides);
   const enabledMergeContentTypes = getEnabledMergeContentTypes(contentTypes, normalizedMergeOptions);
   const enabledMergeContentTypeIds = new Set(enabledMergeContentTypes.map((contentType) => contentType.id));
@@ -558,6 +503,7 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
             subjectName: item.subjectName,
             unitId: normalizedMergeMode === MERGE_MODES.unit ? item.unitId : null,
             unitName: normalizedMergeMode === MERGE_MODES.unit ? item.unitName : null,
+            unitNumber: normalizedMergeMode === MERGE_MODES.unit ? item.unitNumber : null,
             contentType: mergeContentType.id,
             contentTypeName: mergeContentType.name,
             files: []
@@ -567,17 +513,13 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
     }
   }
 
-  const downloadOperations = selectedItems.length * contentTypes.length;
+  // Create download tasks for each item and content type combination
+  const downloadTasks = downloadTasksFor(selectedItems, contentTypes);
+  const skippedEmpty = selectedItems.length * contentTypes.length - downloadTasks.length;
+  const downloadOperations = downloadTasks.length;
   const totalOperations = downloadOperations + subjectMergeGroups.size;
   let completed = 0;
 
-  // Create download tasks for each item and content type combination
-  const downloadTasks = [];
-  for (const item of selectedItems) {
-    for (const contentType of contentTypes) {
-      downloadTasks.push({ item, contentType });
-    }
-  }
 
   let textPdfCount = 0;
   let textHtmlFallbackCount = 0;
@@ -696,7 +638,6 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
           fileNumber,
           filesArray.length,
           {
-            flattenIntoContentFolder: isMergeSelectedType,
             extensionOverride: resolvedExtension || fileResult.extension
           }
         );
@@ -912,14 +853,13 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
           return;
         }
 
-        const mergedFilePath = buildMergedContentFilePath(
-          subjectGroup.subjectName,
-          subjectGroup.subjectCode,
-          subjectGroup.unitName,
-          subjectGroup.unitId,
-          subjectGroup.contentTypeName,
-          normalizedMergeMode
-        );
+        const mergedFilePath = mergedPdfPath({
+          scope: normalizedMergeMode === MERGE_MODES.unit ? 'unit' : 'subject',
+          subjectName: subjectGroup.subjectName,
+          subjectCode: subjectGroup.subjectCode,
+          unitNumber: subjectGroup.unitNumber,
+          contentTypeName: subjectGroup.contentTypeName
+        });
         await addFileToZip(zip, mergedFilePath, mergeResult.blob, '.pdf');
         totalFiles++;
         mergedSubjectsByType[subjectGroup.contentTypeName] = (mergedSubjectsByType[subjectGroup.contentTypeName] || 0) + 1;
@@ -960,11 +900,7 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
     });
   }
 
-  const zipBlob = await zip.generateAsync({
-    type: 'blob',
-    compression: 'DEFLATE',
-    compressionOptions: { level: 4 }
-  });
+  const zipBlob = zip.finish();
 
   const totalMergedFiles = Object.values(mergedSubjectsByType)
     .reduce((count, mergedCount) => count + mergedCount, 0);
@@ -986,6 +922,7 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
       duplicateSourceFilesByType,
       totalMergedFiles,
       textPdfCount,
+      skippedEmpty,
       ...(textHtmlFallbackCount > 0 ? { textHtmlFallbackCount } : {}),
       contentTypes: contentTypes.map(ct => CONTENT_TYPE_NAMES[ct] || ct)
     }

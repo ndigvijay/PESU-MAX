@@ -38,18 +38,21 @@ export const parseSubjectsCode = (data) => {
   return subjects;
 };
 
+// Tolerates extra attributes (selected), single quotes and spacing such as "Sem - 5".
 export const parseSemesters = (optionsString) => {
-  const optionRegex = /<option value="(\d+)">(Sem-\d+)<\/option>/g;
+  if (typeof optionsString !== 'string' || !optionsString) return [];
+
+  const optionRegex = /<option\b[^>]*\bvalue\s*=\s*["']?(\d+)["']?[^>]*>\s*(Sem\s*-\s*(\d+))\s*<\/option>/gi;
   const results = [];
+  const seen = new Set();
 
   let match;
   while ((match = optionRegex.exec(optionsString)) !== null) {
-    const value = match[1];       
-    const semester = match[2];   
-
-    const number = Number(semester.split("-")[1]);  
-
-    results.push({ value, semester, number });
+    const value = match[1];
+    const number = Number(match[3]);
+    if (seen.has(value) || !Number.isInteger(number)) continue;
+    seen.add(value);
+    results.push({ value, semester: `Sem-${number}`, number });
   }
 
   return results;
@@ -286,24 +289,35 @@ export const parseAttendance = (htmlData) => {
     const cells = $(row).find('td');
     if (cells.length < 4) return;
     
-    const courseCode = $(cells[0]).text().trim();
-    const courseName = $(cells[1]).text().trim();
-    const classesText = $(cells[2]).text().trim(); // "65/80" or "NA"
+    const courseCode = $(cells[0]).text().replace(/\s+/g, ' ').trim();
+    const courseName = $(cells[1]).text().replace(/\s+/g, ' ').trim();
+    const classesText = $(cells[2]).text().replace(/\s+/g, '').trim(); // "65/80" or "NA"
     const percentageText = $(cells[3]).text().trim();  // "81" or "NA"
-    
+    if (!courseCode && !courseName) return;
+
     let attended = null, total = null;
-    if (classesText !== 'NA' && classesText.includes('/')) {
-      const [att, tot] = classesText.split('/');
-      attended = parseInt(att, 10);
-      total = parseInt(tot, 10);
+    const counts = classesText.match(/^(\d+)\/(\d+)$/);
+    if (counts) {
+      attended = parseInt(counts[1], 10);
+      total = parseInt(counts[2], 10);
+      if (total === 0 || attended > total) {
+        attended = null;
+        total = null;
+      }
     }
-    
+
+    // PESU truncates the percentage it shows (44/56 = 78.57 shows as 78),
+    // so keep the exact figure for any maths.
+    const shown = parseFloat(percentageText);
+    const exact = attended !== null ? (attended / total) * 100 : null;
+
     attendance.push({
       courseCode,
       courseName,
       attended,
       total,
-      percentage: percentageText === 'NA' ? null : parseInt(percentageText, 10),
+      percentage: Number.isFinite(shown) ? shown : (exact !== null ? Math.floor(exact) : null),
+      percentageExact: exact,
       classesText
     });
   });
@@ -328,26 +342,21 @@ export const parseGpaData = (htmlData) => {
    
    const infoBar = $('.info-contents .dashboard-info-bar').first();
    
-   if (infoBar.length === 0) {
-     const allH6 = $('h6');
-     const infoDivs = $('[class*="info"]');
-   }
-
    const childDivs = infoBar.find('> div');
    
    childDivs.each((i, div) => {
-     const h6Text = $(div).find('h6').text().trim();
+     const h6Text = $(div).find('h6').text().replace(/\s+/g, ' ').trim().toLowerCase();
      const value = $(div).clone().children().remove().end().text().trim();
      
-     if (h6Text === 'Earned Credits') {
+     if (h6Text === 'earned credits') {
        const match = value.match(/([\d.]+)\s*\/\s*([\d.]+)/);
        if (match) {
          earnedCredits = parseFloat(match[1]) || 0;
          totalCredits = parseFloat(match[2]) || 0;
        }
-     } else if (h6Text === 'SGPA') {
+     } else if (h6Text === 'sgpa') {
        sgpa = parseFloat(value) || 0;
-     } else if (h6Text === 'CGPA') {
+     } else if (h6Text === 'cgpa') {
        cgpa = parseFloat(value) || 0;
      }
    });

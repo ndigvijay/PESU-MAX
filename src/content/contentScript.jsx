@@ -10,6 +10,9 @@ import { startSessionKeeper } from './sessionKeeper.js';
 import { initHideTopBar } from './hideTopBar.js';
 import { initSideMenuState } from './sideMenuState.js';
 import { initTheme } from './theme';
+import { reportAcademyPageState } from './academyPageState.js';
+
+reportAcademyPageState();
 
 const container = document.createElement('div');
 container.id = 'pesu-max-root';

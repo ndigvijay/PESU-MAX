@@ -1,8 +1,8 @@
 import { handleAcademySession } from "./academySession.js";
 import { load } from "../utils/storage.js";
 import { getPESUDataPagination, getAllPESUDataNested } from "../helpers/getStorageData.js";
-import { handleBulkDownload, handleNotificationDownload } from "../helpers/downloadController.js";
-import { initializeDataSync, refreshAcademicData } from "../initalizers/initialDataSave.js";
+import { MATERIAL_DOWNLOAD_PORT, handleMaterialDownloadPort, handleNotificationDownload } from "../helpers/downloadController.js";
+import { initializeDataSync, refreshAcademicData, setAcademySignedIn } from "../initalizers/initialDataSave.js";
 import { getSemestersData } from "../helpers/MiscControllers.js";
 import { searchProfessors, getProfessorDetails } from "../services/pesuStaff.js";
 import { getAttendance, getSemesterGpa } from "../helpers/pesuAPI.js";
@@ -26,6 +26,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   ) {
     handleAcademySession(request.action, request)
       .then((data) => sendResponse({ data }))
+      .catch((error) => sendResponse({ error: error.message }));
+    return true;
+  }
+
+  if (request.action === "academyPageState") {
+    setAcademySignedIn(request.signedIn === true)
+      .then(() => sendResponse({ data: true }))
       .catch((error) => sendResponse({ error: error.message }));
     return true;
   }
@@ -72,21 +79,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       .then(() => sendResponse({ data: true }))
       .catch((error) => sendResponse({ error: error.message }));
 
-    return true;
-  }
-
-  if (request.action === "downloadSelectedMaterials") {
-    // 2=slides, 3=notes, 5=assignments, 6=qb, 7=qa
-    // If not provided, defaults to slides only [2]
-    handleBulkDownload(
-      request.selectedItems,
-      request.contentTypes,
-      request.mergeOptions,
-      request.mergeSlides,
-      request.mergeMode,
-      sender,
-      sendResponse
-    );
     return true;
   }
 
@@ -201,3 +193,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 // Initialize data sync with alarms
 initializeDataSync();
+
+// Course material downloads run over a port the page keeps busy (see downloadController).
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name === MATERIAL_DOWNLOAD_PORT) handleMaterialDownloadPort(port);
+});

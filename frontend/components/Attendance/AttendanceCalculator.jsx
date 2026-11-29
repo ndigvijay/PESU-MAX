@@ -16,17 +16,27 @@ import { useDispatch, useSelector } from "react-redux";
 import { closeCalculator } from "../../redux/attendanceSlice.js";
 import theme from "../../Themes/theme.jsx";
 import { dialogPaperSx, dialogTitleSx, secondaryButtonSx } from "../../styles/styles.js";
+import {
+  DEFAULT_ATTENDANCE_TARGET,
+  attendancePercent,
+  classesCanSkip,
+  classesNeeded,
+  meetsTarget,
+  normalizeTarget,
+} from "../../../src/helpers/attendanceMath.js";
+
+const formatPercent = (value) => (value === null ? "—" : `${Math.floor(value * 10) / 10}%`);
 
 const AttendanceCalculator = () => {
   const dispatch = useDispatch();
   const { calculatorOpen, calculatorCourse } = useSelector(
     (state) => state.attendance
   );
-  const [targetPercentage, setTargetPercentage] = useState(75);
+  const [targetInput, setTargetInput] = useState(String(DEFAULT_ATTENDANCE_TARGET));
 
   useEffect(() => {
     if (calculatorOpen) {
-      setTargetPercentage(75);
+      setTargetInput(String(DEFAULT_ATTENDANCE_TARGET));
     }
   }, [calculatorOpen, calculatorCourse]);
 
@@ -35,31 +45,25 @@ const AttendanceCalculator = () => {
   };
 
   const handleTargetChange = (e) => {
-    const value = parseInt(e.target.value, 10);
-    if (!isNaN(value) && value >= 0 && value <= 100) {
-      setTargetPercentage(value);
-    } else if (e.target.value === "") {
-      setTargetPercentage(0);
+    const { value } = e.target;
+    // Keep what the user is typing (including an empty box); validate when computing.
+    if (value === "" || /^\d{0,3}(\.\d{0,2})?$/.test(value)) {
+      setTargetInput(value);
     }
   };
 
   if (!calculatorCourse) return null;
 
-  const { attended, total, percentage, courseName, courseCode } = calculatorCourse;
+  const { attended, total, courseName, courseCode } = calculatorCourse;
+  const targetPercentage = normalizeTarget(targetInput);
+  const exactPercent = attendancePercent(attended, total);
 
-  const classesCanMiss = Math.floor(
-    (attended * 100 - targetPercentage * total) / targetPercentage
-  );
-
-  const classesNeeded =
-    targetPercentage < 100
-      ? Math.ceil(
-          (targetPercentage * total - attended * 100) / (100 - targetPercentage)
-        )
-      : Infinity;
-
-  const isAboveTarget = percentage >= targetPercentage;
-  const canMaintain = classesCanMiss >= 0;
+  // Decide with the exact attended/total, not PESU's truncated percentage.
+  const onTarget = targetPercentage !== null && meetsTarget(attended, total, targetPercentage);
+  const classesCanMiss = targetPercentage !== null ? classesCanSkip(attended, total, targetPercentage) : null;
+  const classesToAttend = targetPercentage !== null ? classesNeeded(attended, total, targetPercentage) : null;
+  const isAboveTarget = onTarget;
+  const canMaintain = onTarget;
 
   return (
     <Dialog
@@ -94,7 +98,7 @@ const AttendanceCalculator = () => {
             {courseName}
           </Typography>
           <Typography sx={{ fontSize: "13px", color: theme.colors.textMuted }}>
-            Current: {attended}/{total} ({percentage}%)
+            Current: {attended}/{total} ({formatPercent(exactPercent)})
           </Typography>
         </Box>
 
@@ -114,10 +118,12 @@ const AttendanceCalculator = () => {
           </Typography>
           <TextField
             type="number"
-            value={targetPercentage}
+            value={targetInput}
             onChange={handleTargetChange}
             size="small"
-            inputProps={{ min: 0, max: 100 }}
+            error={targetPercentage === null}
+            helperText={targetPercentage === null ? "Enter 1–100" : " "}
+            inputProps={{ min: 1, max: 100, step: 1, "aria-label": "Target percentage" }}
             sx={{
               width: "100px",
               "& .MuiOutlinedInput-root": {
@@ -138,7 +144,11 @@ const AttendanceCalculator = () => {
 
         {/* Result */}
         <Box>
-          {isAboveTarget && canMaintain ? (
+          {targetPercentage === null ? (
+            <Typography sx={{ fontSize: "13px", color: theme.colors.textMuted }}>
+              Enter a target percentage to see how many classes you can miss or need.
+            </Typography>
+          ) : isAboveTarget && canMaintain ? (
             <Box
               sx={{
                 display: "flex",
@@ -189,14 +199,14 @@ const AttendanceCalculator = () => {
                     marginBottom: "4px",
                   }}
                 >
-                  {classesNeeded === Infinity
+                  {classesToAttend === Infinity
                     ? "Cannot reach 100% attendance"
-                    : `You need to attend ${classesNeeded} more class${
-                        classesNeeded !== 1 ? "es" : ""
+                    : `You need to attend ${classesToAttend} more class${
+                        classesToAttend !== 1 ? "es" : ""
                       }`}
                 </Typography>
                 <Typography sx={{ fontSize: "12px", color: theme.colors.textMuted }}>
-                  {classesNeeded !== Infinity
+                  {classesToAttend !== Infinity
                     ? `to reach ${targetPercentage}% attendance`
                     : "You have already missed some classes"}
                 </Typography>
@@ -205,12 +215,12 @@ const AttendanceCalculator = () => {
           )}
         </Box>
 
-        {isAboveTarget && canMaintain && classesCanMiss > 0 && (
+        {targetPercentage !== null && isAboveTarget && canMaintain && classesCanMiss > 0 && (
           <Box sx={{ marginTop: "12px" }}>
             <Typography sx={{ fontSize: "11px", color: theme.colors.textSoft, fontStyle: "italic" }}>
               After missing {classesCanMiss} class{classesCanMiss !== 1 ? "es" : ""}, your
               attendance will be {attended}/{total + classesCanMiss} (
-              {Math.floor((attended / (total + classesCanMiss)) * 100)}%)
+              {formatPercent(attendancePercent(attended, total + classesCanMiss))})
             </Typography>
           </Box>
         )}
