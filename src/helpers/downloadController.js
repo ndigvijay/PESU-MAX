@@ -5,94 +5,87 @@ import { DEFAULT_MERGE_MODE } from './mergeModes.js';
 
 const DEFAULT_CONTENT_TYPES = [CONTENT_TYPE_IDS.slides];
 
-export async function handleBulkDownload(selectedItems, contentTypes, mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE, sender, sendResponse) {
+export const MATERIAL_DOWNLOAD_PORT = "materialDownload";
+
+// Resolves once the browser has finished writing the file (or rejects if the
+// download failed or the Save dialog was cancelled).
+function waitForDownloadToFinish(downloadId) {
+  return new Promise((resolve, reject) => {
+    const listener = (delta) => {
+      if (delta.id !== downloadId || !delta.state || delta.state.current === 'in_progress') return;
+      chrome.downloads.onChanged.removeListener(listener);
+      if (delta.state.current === 'complete') resolve();
+      else reject(new Error(delta.error?.current === 'USER_CANCELED'
+        ? 'The Save dialog was closed, so the zip was not saved.'
+        : `Download interrupted (${delta.error?.current || 'unknown reason'})`));
+    };
+    chrome.downloads.onChanged.addListener(listener);
+  });
+}
+
+function startDownload(options) {
+  return new Promise((resolve, reject) => {
+    chrome.downloads.download(options, (downloadId) => {
+      if (chrome.runtime.lastError || downloadId === undefined) {
+        reject(new Error(chrome.runtime.lastError?.message || 'Download failed'));
+      } else {
+        resolve(downloadId);
+      }
+    });
+  });
+}
+
+export async function runBulkDownload({ selectedItems, contentTypes, mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE }, onProgress) {
   if (!selectedItems || selectedItems.length === 0) {
-    sendResponse({ error: "No items selected" });
-    return;
+    throw new Error("No items selected");
   }
 
-  const typesToDownload = (contentTypes && contentTypes.length > 0) 
-    ? contentTypes 
+  const typesToDownload = (contentTypes && contentTypes.length > 0)
+    ? contentTypes
     : DEFAULT_CONTENT_TYPES;
 
-  // Track download progress
-  let port = null;
-  if (sender.tab?.id) {
-    try {
-      port = chrome.tabs.connect(sender.tab.id, { name: "downloadProgress" });
-    } catch (e) {
-      console.log("Could not establish progress port");
-    }
-  }
+  const result = await createBulkDownloadZip(selectedItems, onProgress, typesToDownload, {
+    mergeOptions,
+    mergeSlides,
+    mergeMode
+  });
 
-  const progressCallback = (progress) => {
-    if (port) {
-      try {
-        port.postMessage(progress);
-      } catch (e) {
-        // Port may be disconnected
-      }
-    }
-  };
-
+  // Freed once the browser has written the file, not on a timer, so a Save dialog
+  // left open for a while doesn't lose the zip.
+  const url = await blobToDownloadUrl(result.blob, 'application/zip', { autoRevoke: false });
   try {
-    const result = await createBulkDownloadZip(selectedItems, progressCallback, typesToDownload, {
-      mergeOptions,
-      mergeSlides,
-      mergeMode
-    });
-    
-    // Freed once the browser has written the file, not on a timer, so a Save dialog
-    // left open for a while doesn't lose the zip.
-    const dataUrl = await blobToDownloadUrl(result.blob, 'application/zip', { autoRevoke: false });
-    const releaseWhenDone = (downloadId) => {
-      const listener = (delta) => {
-        if (delta.id !== downloadId || !delta.state || delta.state.current === 'in_progress') return;
-        chrome.downloads.onChanged.removeListener(listener);
-        revokeDownloadUrl(dataUrl);
-      };
-      chrome.downloads.onChanged.addListener(listener);
-    };
-
-    chrome.downloads.download({
-      url: dataUrl,
-      filename: `PESU_Materials_${Date.now()}.zip`,
-      saveAs: true
-    }, (downloadId) => {
-      if (chrome.runtime.lastError) {
-        console.error("Download error:", chrome.runtime.lastError);
-        revokeDownloadUrl(dataUrl);
-        sendResponse({ 
-          error: chrome.runtime.lastError.message,
-          stats: result.stats 
-        });
-      } else {
-        releaseWhenDone(downloadId);
-        sendResponse({
-          success: true,
-          downloadId: downloadId,
-          stats: result.stats
-        });
-      }
-      
-      if (port) {
-        try {
-          port.disconnect();
-        } catch (e) {}
-      }
-    });
-  } catch (error) {
-    console.error("Bulk download error:", error);
-    sendResponse({ error: error.message });
-    
-    if (port) {
-      try {
-        port.disconnect();
-      } catch (e) {}
-    }
+    const downloadId = await startDownload({ url, filename: `PESU_Materials_${Date.now()}.zip`, saveAs: true });
+    await waitForDownloadToFinish(downloadId);
+    return { success: true, downloadId, stats: result.stats };
+  } finally {
+    revokeDownloadUrl(url);
   }
 }
 
+// A semester's worth of material takes longer than Chrome lets a service worker
+// wait on a single message (it is stopped after about 5 minutes), so the download
+// stopped midway with nothing saved. The page now opens a port and pings it every
+// 20 s; each message counts as activity and keeps the worker alive until the zip
+// has been written.
+export function handleMaterialDownloadPort(port) {
+  let disconnected = false;
+  port.onDisconnect.addListener(() => { disconnected = true; });
+  const send = (message) => {
+    if (disconnected) return;
+    try {
+      port.postMessage(message);
+    } catch {
+      disconnected = true;
+    }
+  };
+
+  port.onMessage.addListener((message) => {
+    if (message?.type !== 'start') return;
+    runBulkDownload(message.request || {}, (progress) => send({ type: 'progress', progress }))
+      .then((result) => send({ type: 'done', result }))
+      .catch((error) => send({ type: 'error', error: error?.message || 'Download failed' }));
+  });
+}
 
 function triggerChromeDownload(url, filename) {
   return new Promise((resolve, reject) => {

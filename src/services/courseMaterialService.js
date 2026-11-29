@@ -70,46 +70,53 @@ export const fetchSemesters = () => {
 };
 
 
+const MATERIAL_DOWNLOAD_PORT = "materialDownload";
+const KEEP_ALIVE_MS = 20 * 1000;
+
+// Runs the download over a port, pinging it so the background service worker
+// isn't stopped during a long download (see handleMaterialDownloadPort).
 export const downloadMaterials = (selectedItems, contentTypes, mergeOptions = {}, mergeMode = DEFAULT_MERGE_MODE, onProgress) => {
   return new Promise((resolve, reject) => {
-    // Set up progress listener
-    const progressListener = (port) => {
-      if (port.name === "downloadProgress") {
-        port.onMessage.addListener((progress) => {
-          if (onProgress) {
-            onProgress(progress);
-          }
-        });
-        port.onDisconnect.addListener(() => {
-          chrome.runtime.onConnect.removeListener(progressListener);
-        });
+    let settled = false;
+    const port = chrome.runtime.connect({ name: MATERIAL_DOWNLOAD_PORT });
+    const keepAlive = setInterval(() => {
+      try {
+        port.postMessage({ type: "ping" });
+      } catch {
+        // The port is gone; onDisconnect reports it.
       }
-    };
-    chrome.runtime.onConnect.addListener(progressListener);
+    }, KEEP_ALIVE_MS);
 
-    // Send download request
-    chrome.runtime.sendMessage({
-      action: "downloadSelectedMaterials",
-      selectedItems,
-      contentTypes,
-      mergeOptions,
-      mergeMode,
-      mergeSlides: Boolean(mergeOptions?.slides)
-    }, (response) => {
-      chrome.runtime.onConnect.removeListener(progressListener);
-      
-      if (chrome.runtime.lastError) {
-        reject(new Error(chrome.runtime.lastError.message));
-        return;
+    const finish = (callback) => {
+      if (settled) return;
+      settled = true;
+      clearInterval(keepAlive);
+      try {
+        port.disconnect();
+      } catch {
+        // Already closed.
       }
-      
-      if (response?.success) {
-        resolve({
-          success: true,
-          stats: response.stats
-        });
-      } else {
-        reject(new Error(response?.error || "Download failed"));
+      callback();
+    };
+
+    port.onMessage.addListener((message) => {
+      if (message?.type === "progress") onProgress?.(message.progress);
+      else if (message?.type === "done") finish(() => resolve({ success: true, ...message.result }));
+      else if (message?.type === "error") finish(() => reject(new Error(message.error || "Download failed")));
+    });
+
+    port.onDisconnect.addListener(() => {
+      finish(() => reject(new Error(chrome.runtime.lastError?.message || "The download stopped unexpectedly. Please try again.")));
+    });
+
+    port.postMessage({
+      type: "start",
+      request: {
+        selectedItems,
+        contentTypes,
+        mergeOptions,
+        mergeMode,
+        mergeSlides: Boolean(mergeOptions?.slides)
       }
     });
   });
