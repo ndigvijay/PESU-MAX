@@ -50,7 +50,8 @@ module.exports = (env, argv) => {
         filename: 'content/themeStart.js'
       },
       popup: path.resolve(__dirname, 'src/popup/popup.jsx'),
-      options: path.resolve(__dirname, 'src/options/Options.jsx')
+      options: path.resolve(__dirname, 'src/options/Options.jsx'),
+      offscreen: path.resolve(__dirname, 'src/offscreen/offscreen.js')
     },
 
     output: {
@@ -122,6 +123,13 @@ module.exports = (env, argv) => {
         template: './src/popup/index.html',
         filename: 'src/popup/index.html',
         chunks: ['popup'],
+        inject: 'body',
+        scriptLoading: 'blocking'
+      }),
+      new HtmlWebpackPlugin({
+        template: './src/offscreen/index.html',
+        filename: 'offscreen/index.html',
+        chunks: ['offscreen'],
         inject: 'body',
         scriptLoading: 'blocking'
       }),

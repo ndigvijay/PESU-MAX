@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { blobToDownloadUrl } from "../helpers/blobEncoding.js";
 import * as cheerio from "cheerio";
 import { load, save } from "../utils/storage.js";
 import { parallelBatch } from "../helpers/MiscControllers.js";
@@ -879,19 +880,6 @@ function searchCacheKey(query, year, subjectName = "") {
   ]);
 }
 
-function arrayBufferToBase64(arrayBuffer) {
-  let binary = "";
-  const bytes = new Uint8Array(arrayBuffer);
-  const chunkSize = 0x8000;
-
-  for (let index = 0; index < bytes.length; index += chunkSize) {
-    const chunk = bytes.subarray(index, index + chunkSize);
-    binary += String.fromCharCode(...chunk);
-  }
-
-  return btoa(binary);
-}
-
 function ensurePdfExtension(name) {
   return name.toLowerCase().endsWith(".pdf") ? name : `${name}.pdf`;
 }
@@ -1045,7 +1033,7 @@ export async function downloadLibraryPyq(paper) {
   const absoluteUrl = await resolvePaperUrl(paper);
   const { title } = paper;
   const fileBuffer = await fetchLibraryFile(absoluteUrl);
-  const dataUrl = `data:application/pdf;base64,${arrayBufferToBase64(fileBuffer)}`;
+  const dataUrl = await blobToDownloadUrl(new Blob([fileBuffer], { type: "application/pdf" }), "application/pdf");
 
   const fallbackName = `PYQ_${Date.now()}`;
   const safeName = sanitizeFilename(title || fallbackName) || fallbackName;
@@ -1133,9 +1121,7 @@ export async function downloadLibraryPyqsZip({ items, query }) {
     compression: "DEFLATE",
     compressionOptions: { level: 4 }
   });
-  const zipBuffer = await zipBlob.arrayBuffer();
-  const zipBase64 = arrayBufferToBase64(zipBuffer);
-  const zipDataUrl = `data:application/zip;base64,${zipBase64}`;
+  const zipDataUrl = await blobToDownloadUrl(zipBlob, "application/zip");
   const fileName = buildZipFileName(query);
   const downloadId = await triggerBrowserDownload(zipDataUrl, `PESU_PYQs/${fileName}`);
 
