@@ -70,7 +70,7 @@ export const fetchSemesters = () => {
 };
 
 
-export const downloadMaterials = (selectedItems, contentTypes, mergeOptions = {}, mergeMode = DEFAULT_MERGE_MODE, onProgress) => {
+export const downloadMaterials = (selectedItems, contentTypes, mergeOptions = {}, mergeMode = DEFAULT_MERGE_MODE, onProgress, format = "zip") => {
   return new Promise((resolve, reject) => {
     // Set up progress listener
     const progressListener = (port) => {
@@ -94,6 +94,7 @@ export const downloadMaterials = (selectedItems, contentTypes, mergeOptions = {}
       contentTypes,
       mergeOptions,
       mergeMode,
+      format,
       mergeSlides: Boolean(mergeOptions?.slides)
     }, (response) => {
       chrome.runtime.onConnect.removeListener(progressListener);
@@ -106,6 +107,7 @@ export const downloadMaterials = (selectedItems, contentTypes, mergeOptions = {}
       if (response?.success) {
         resolve({
           success: true,
+          delivery: response.delivery,
           stats: response.stats
         });
       } else {

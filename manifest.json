@@ -9,6 +9,7 @@
   "background": {
     "service_worker": "background/background.js"
   },
+  "externally_connectable": { "matches": ["https://youngcaptainkeos.github.io/Folio/*"] },
   "permissions": ["cookies", "storage", "downloads", "alarms"],
   "host_permissions": [
     "https://www.pesuacademy.com/*",

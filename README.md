@@ -44,6 +44,16 @@ All users data is stored locally in browser. NO proxy servers or External DB con
 - Previous Year Question Papers (PYQs)
 - Re-order the PESU Academy side menu
 
+## Export course materials to Folio
+
+Select the courses, units, or classes you want in **Course Materials**. Choose the content types in the download dialog.
+
+- **Download ZIP** uses PESU-MAX's existing archive and optional merge choices.
+- **Download .folio** keeps each course unit as its own collection. Readable PDFs stay intact, and PPTX decks become simplified PDFs with text and supported images. ZIP keeps the original Office files and any files Folio cannot read.
+- **Open in Folio** opens the collection in Folio Web through Chrome. PESU-MAX saves a .folio backup if direct opening is unavailable, including on Firefox.
+
+Folio exports are prepared locally. When the Folio reader supports opening multi-unit backups, each selected unit with readable material opens in its own study tab.
+
 ## Screenshots
 
 ### Course Content Downloader
