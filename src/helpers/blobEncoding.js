@@ -2,7 +2,7 @@
 const BLOB_SLICE_BYTES = 3 * 256 * 1024;
 const CHAR_CODE_CHUNK_BYTES = 3 * 8 * 1024;
 
-function bytesToBase64(bytes) {
+export function bytesToBase64(bytes) {
   let binary = '';
 
   for (let offset = 0; offset < bytes.length; offset += CHAR_CODE_CHUNK_BYTES) {

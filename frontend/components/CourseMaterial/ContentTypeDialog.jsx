@@ -10,6 +10,7 @@ import {
   Button
 } from "@mui/material";
 import DownloadIcon from '@mui/icons-material/Download';
+import FolioMark from './FolioMark.jsx';
 import theme from "../../Themes/theme.jsx";
 import { CONTENT_TYPE_OPTIONS, DEFAULT_CONTENT_TYPE_SELECTION } from "../../constants/constants.js";
 import { dialogPaperSx, dialogTitleSx, primaryButtonSx, secondaryButtonSx } from "../../styles/styles.js";
@@ -32,11 +33,11 @@ const ContentTypeDialog = ({ open, onClose, onConfirm, initialSelection = DEFAUL
 
   const hasSelectedContentTypes = Object.values(selectedContentTypes).some(Boolean);
 
-  const handleConfirm = () => {
+  const handleConfirm = (format) => {
     const contentTypes = CONTENT_TYPE_OPTIONS
       .filter(opt => selectedContentTypes[opt.key])
       .map(opt => opt.id);
-    onConfirm(contentTypes, selectedContentTypes);
+    onConfirm(contentTypes, selectedContentTypes, format);
   };
 
   const handleClose = () => {
@@ -99,7 +100,7 @@ const ContentTypeDialog = ({ open, onClose, onConfirm, initialSelection = DEFAUL
           ))}
         </Box>
       </DialogContent>
-      <DialogActions sx={{ padding: '8px 24px 16px', gap: 1 }}>
+      <DialogActions sx={{ padding: '8px 24px 16px', gap: 1, flexWrap: "wrap" }}>
         <Button
           variant="contained"
           onClick={handleClose}
@@ -109,12 +110,29 @@ const ContentTypeDialog = ({ open, onClose, onConfirm, initialSelection = DEFAUL
         </Button>
         <Button
           variant="contained"
-          onClick={handleConfirm}
+          onClick={() => handleConfirm('zip')}
           disabled={!hasSelectedContentTypes}
           startIcon={<DownloadIcon />}
           sx={primaryButtonSx}
         >
-          Download
+          Download ZIP
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={() => handleConfirm('folio')}
+          disabled={!hasSelectedContentTypes}
+          sx={secondaryButtonSx}
+        >
+          Download .folio
+        </Button>
+        <Button
+          variant="outlined"
+          onClick={() => handleConfirm('open-folio')}
+          disabled={!hasSelectedContentTypes}
+          aria-label="Open in Folio"
+          sx={{ ...secondaryButtonSx, gap: "4px" }}
+        >
+          Open in <FolioMark />
         </Button>
       </DialogActions>
     </Dialog>

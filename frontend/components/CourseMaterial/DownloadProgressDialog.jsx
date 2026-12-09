@@ -28,6 +28,12 @@ const DownloadProgressDialog = ({ open, onClose }) => {
   const { downloading, downloadProgress, downloadResult } = useSelector(
     (state) => state.courseMaterial
   );
+  const folioExport = downloadResult?.stats?.unitCount > 0;
+  const folioStatus = {
+    'opened-folio': 'Opened in Folio Web.',
+    'folio': 'Folio backup download started.',
+    'folio-fallback': 'Direct opening was unavailable. A Folio backup download started.'
+  };
   const mergedSources = downloadResult?.stats?.mergedSourceFilesByType || {};
   const downloaded = downloadResult?.stats?.downloadedFilesByType || {};
   const duplicates = downloadResult?.stats?.duplicateSourceFilesByType || {};
@@ -56,7 +62,7 @@ const DownloadProgressDialog = ({ open, onClose }) => {
         {downloading && (
           <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-              {downloadProgress.status !== 'zipping' && (
+              {!['zipping', 'packing'].includes(downloadProgress.status) && (
                 <Typography variant="body2" sx={{ color: theme.colors.textMuted, fontSize: '12px' }}>
                   {downloadProgress.status === 'merging'
                     ? `Merging ${downloadProgress.mergeContentType ? downloadProgress.mergeContentType.toLowerCase() : 'files'} ${downloadProgress.current} of ${downloadProgress.total}`
@@ -122,7 +128,9 @@ const DownloadProgressDialog = ({ open, onClose }) => {
           <Box>
             {downloadResult.success ? (
               <Alert severity="success" sx={successAlertSx}>
-                Successfully downloaded {downloadResult.stats?.downloadedFiles ?? downloadResult.stats?.successful ?? 0} files!
+                {folioExport
+                  ? `${folioStatus[downloadResult.delivery]} ${downloadResult.stats.deckCount} decks across ${downloadResult.stats.unitCount} units.`
+                  : `Successfully downloaded ${downloadResult.stats?.downloadedFiles ?? downloadResult.stats?.successful ?? 0} files!`}
                 {mergedEntries.length > 0 && (
                   <Box sx={{ mt: 1 }}>
                     <Typography variant="body2" sx={{ fontSize: '11px', color: theme.colors.onSolid }}>
