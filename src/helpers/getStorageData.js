@@ -1,4 +1,5 @@
 import { load } from "../utils/storage.js";
+import { searchSubjects, tokenizeQuery } from "./materialSearch.js";
 
 function getSemester(code) {
   if (!code) return null;
@@ -65,35 +66,6 @@ function paginateAndSearch(items, { search = "", page = 0, limit = 10, searchFie
       hasPrev: page > 0
     }
   };
-}
-
-// Filter nested data structure (subjects with units and classes)
-function filterNestedData(subjects, search) {
-  if (!search || search.trim() === "") {
-    return subjects;
-  }
-  
-  const searchLower = search.toLowerCase().trim();
-  
-  return subjects.filter(subject => {
-    // Check subject match
-    const subjectMatch = 
-      subject.subjectCode?.toLowerCase().includes(searchLower) ||
-      subject.subjectName?.toLowerCase().includes(searchLower);
-    
-    if (subjectMatch) return true;
-    
-    // Check units and classes
-    return subject.units?.some(unit => {
-      const unitMatch = unit.name?.toLowerCase().includes(searchLower);
-      if (unitMatch) return true;
-      
-      return unit.classes?.some(cls => 
-        cls.className?.toLowerCase().includes(searchLower) ||
-        cls.classType?.toLowerCase().includes(searchLower)
-      );
-    });
-  });
 }
 
 // Main function to get paginated PESU data
@@ -237,13 +209,16 @@ export async function getPESUDataPagination({ type, search = "", page = 0, limit
       subject.units && subject.units.length > 0
     );
     
-    // Filter by semester first
-    subjectsArray = filterBySemester(subjectsArray, semester);
-    
-    // Filter if search provided
-    let filtered = filterNestedData(subjectsArray, search);
-    
-    filtered = filtered.filter(subject => 
+    // A search looks through every subject, so the semester filter only
+    // applies when there is no query.
+    const isSearching = tokenizeQuery(search).length > 0;
+    if (!isSearching) {
+      subjectsArray = filterBySemester(subjectsArray, semester);
+    }
+
+    let filtered = isSearching ? searchSubjects(subjectsArray, search) : subjectsArray;
+
+    filtered = filtered.filter(subject =>
       subject.units && subject.units.length > 0
     );
     
