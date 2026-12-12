@@ -30,7 +30,12 @@ const ClassRow = ({ subject, unit, cls, index }) => {
         />
       </TableCell>
       <TableCell sx={{ ...cellSx }} />
-      <TableCell sx={{ ...cellSx, fontSize: '11px', color: theme.colors.textMuted }}>
+      <TableCell sx={{
+        ...cellSx,
+        fontSize: '11px',
+        color: cls.matched ? theme.colors.primary : theme.colors.textMuted,
+        fontWeight: cls.matched ? 700 : 400
+      }}>
         {cls.className}
       </TableCell>
     </TableRow>

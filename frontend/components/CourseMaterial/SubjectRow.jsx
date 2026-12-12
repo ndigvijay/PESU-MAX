@@ -18,7 +18,8 @@ import { cellSx, getRowSx, checkboxSx, expandButtonSx } from "../../styles/style
 
 const SubjectRow = ({ subject, index }) => {
   const dispatch = useDispatch();
-  const [expanded, setExpanded] = useState(false);
+  // While searching, open subjects that have a matching unit or topic.
+  const [expanded, setExpanded] = useState(() => !!subject.units?.some((unit) => unit.matched));
   const { selectedSubjects } = useSelector((state) => state.courseMaterial);
   const isIndeterminate = useSelector(selectIsSubjectIndeterminate(subject));
   const isSelected = !!selectedSubjects[subject.id];
