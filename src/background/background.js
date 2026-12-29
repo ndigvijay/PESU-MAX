@@ -85,7 +85,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       request.mergeSlides,
       request.mergeMode,
       sender,
-      sendResponse
+      sendResponse,
+      request.format
     );
     return true;
   }

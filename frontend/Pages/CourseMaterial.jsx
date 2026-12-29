@@ -85,14 +85,16 @@ const CourseMaterial = () => {
   const startDownload = (
     contentTypes,
     mergeOptions = DEFAULT_MERGE_SELECTION,
-    selectedMergeMode = mergeMode
+    selectedMergeMode = mergeMode,
+    format = 'zip'
   ) => {
     if (contentTypes.length > 0) {
       setDownloadDialogOpen(true);
       dispatch(downloadSelectedMaterials({
         contentTypes,
         mergeOptions,
-        mergeMode: selectedMergeMode
+        mergeMode: selectedMergeMode,
+        format
       }));
     }
   };
@@ -101,7 +103,7 @@ const CourseMaterial = () => {
     MERGEABLE_CONTENT_TYPE_OPTIONS.some((option) => contentTypes.includes(option.id));
 
   // Handle content type dialog confirm
-  const handleContentTypeConfirm = (contentTypes, selectionState) => {
+  const handleContentTypeConfirm = (contentTypes, selectionState, format) => {
     setContentTypeDialogOpen(false);
     setContentTypeSelectionState({ ...(selectionState || DEFAULT_CONTENT_TYPE_SELECTION) });
 
@@ -110,14 +112,14 @@ const CourseMaterial = () => {
       return;
     }
 
-    if (hasMergeableSelection(contentTypes)) {
+    if (format === 'zip' && hasMergeableSelection(contentTypes)) {
       setPendingContentTypes(contentTypes);
       setMergeOptionsDialogOpen(true);
       return;
     }
 
     setPendingContentTypes([]);
-    startDownload(contentTypes, DEFAULT_MERGE_SELECTION);
+    startDownload(contentTypes, DEFAULT_MERGE_SELECTION, mergeMode, format);
   };
 
   const handleMergeSlidesConfirm = (mergeOptions, selectedMergeMode) => {

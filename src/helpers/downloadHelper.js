@@ -15,6 +15,7 @@ import { load } from '../utils/storage.js';
 import { RESOURCES_KEY } from '../utils/storageKeys.js';
 import { DEFAULT_MERGE_MODE, MERGE_MODES, normalizeMergeMode } from './mergeModes.js';
 import { createTextContentFile } from './textContentPdf.js';
+import { createFolioExport } from './folioExport.js';
 
 const BASE_URL = "https://www.pesuacademy.com";
 
@@ -517,13 +518,7 @@ async function getClassMaterialFile(subjectId, unitId, classId, classNo, content
       });
 
       const results = await Promise.all(downloadPromises);
-      const successfulDownloads = results.filter(r => r.success);
-
-      if (successfulDownloads.length === 0) {
-        return results.length > 0 ? results : [{ success: false, error: 'All download links failed' }];
-      }
-
-      return successfulDownloads;
+      return results.length > 0 ? results : [{ success: false, error: 'All download links failed' }];
     }
 
     return [{ success: false, error: `Unknown response type: ${result.type}` }];
@@ -537,12 +532,12 @@ async function getClassMaterialFile(subjectId, unitId, classId, classNo, content
   }
 }
 
-export async function createBulkDownloadZip(selectedItems, progressCallback, contentTypes = [2], options = {}) {
-  const { mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE } = options;
+export async function createBulkMaterialExport(selectedItems, progressCallback, contentTypes = [2], options = {}) {
+  const { mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE, format = 'zip' } = options;
   const normalizedMergeMode = normalizeMergeMode(mergeMode);
   const zip = new JSZip();
   const normalizedMergeOptions = normalizeMergeOptions(mergeOptions, mergeSlides);
-  const enabledMergeContentTypes = getEnabledMergeContentTypes(contentTypes, normalizedMergeOptions);
+  const enabledMergeContentTypes = format === 'zip' ? getEnabledMergeContentTypes(contentTypes, normalizedMergeOptions) : [];
   const enabledMergeContentTypeIds = new Set(enabledMergeContentTypes.map((contentType) => contentType.id));
   const subjectMergeGroups = new Map();
 
@@ -631,6 +626,15 @@ export async function createBulkDownloadZip(selectedItems, progressCallback, con
       return { item, contentType, filesArray: [{ success: false, error: error.message }] };
     }
   }, 5);
+
+  if (format !== 'zip') {
+    const report = currentItem => progressCallback?.({
+      current: downloadOperations, total: totalOperations, currentItem, status: 'packing'
+    });
+    report('Preparing Folio backup…');
+    return createFolioExport(results, inspectBlobFileType,
+      type => CONTENT_TYPE_NAMES[type] || 'PESU Material', report);
+  }
 
   const failedItems = [];
   let failed = 0;

@@ -35,7 +35,7 @@ export const fetchSemesters = createAsyncThunk(
 
 export const downloadSelectedMaterials = createAsyncThunk(
   "courseMaterial/downloadSelectedMaterials",
-  async ({ contentTypes, mergeOptions = DEFAULT_MERGE_SELECTION, mergeMode = DEFAULT_MERGE_MODE }, { getState, dispatch, rejectWithValue }) => {
+  async ({ contentTypes, mergeOptions = DEFAULT_MERGE_SELECTION, mergeMode = DEFAULT_MERGE_MODE, format = 'zip' }, { getState, dispatch, rejectWithValue }) => {
     try {
 
       const normalizedMergeMode = normalizeMergeMode(mergeMode);
@@ -47,7 +47,7 @@ export const downloadSelectedMaterials = createAsyncThunk(
         for (const subject of allData) {
           (subject.units || []).forEach((unit, unitIndex) => {
             let classIndexInUnit = 0;
-            for (const cls of (unit.classes || [])) {
+            for (const [classIndex, cls] of (unit.classes || []).entries()) {
               if (selectedClasses[cls.id]) {
                 classIndexInUnit++;
                 selectedItems.push({
@@ -58,6 +58,7 @@ export const downloadSelectedMaterials = createAsyncThunk(
                   unitName: unit.name,
                   unitNumber: unitIndex + 1,
                   classId: cls.id,
+                  classNo: cls.classNo ?? String(classIndex + 1),
                   className: cls.className,
                   classIndex: classIndexInUnit
                 });
@@ -97,7 +98,8 @@ export const downloadSelectedMaterials = createAsyncThunk(
         contentTypes,
         normalizedMergeOptions,
         normalizedMergeMode,
-        (progress) => dispatch(setDownloadProgress(progress))
+        (progress) => dispatch(setDownloadProgress(progress)),
+        format
       );
 
       return result;
