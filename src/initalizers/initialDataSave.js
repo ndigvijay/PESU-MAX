@@ -10,7 +10,7 @@ import {
   isFirstLibraryPaperCheckPending,
   scheduleLibraryPaperCheck
 } from "./libraryPaperCheck.js";
-import { ACADEMIC_REFRESH_DUE_AT_KEY, RESOURCE_CHECK_RUNNING_KEY } from "../utils/storageKeys.js";
+import { ACADEMIC_REFRESH_DUE_AT_KEY, ACADEMY_SIGNED_IN_KEY, RESOURCE_CHECK_RUNNING_KEY } from "../utils/storageKeys.js";
 
 const ACADEMIC_REFRESH_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const ACADEMIC_REFRESH_RETRY_MS = 60 * 60 * 1000;
@@ -401,8 +401,23 @@ function fetchAndStorePESUSessionId() {
   );
 }
 
+// Content scripts report whether the Academy page they run on is signed in.
+// Requests made while signed out start a fresh server session, which invalidates
+// the CSRF token of a login form that is open in a tab (issue #50).
+export async function setAcademySignedIn(signedIn) {
+  const wasSignedIn = (await load(ACADEMY_SIGNED_IN_KEY)) === true;
+  await save(ACADEMY_SIGNED_IN_KEY, signedIn === true);
+  if (signedIn === true && !wasSignedIn) {
+    syncMissingData();
+  }
+}
+
 // Check and fetch missing data 
 async function syncMissingData() {
+  if ((await load(ACADEMY_SIGNED_IN_KEY)) !== true) {
+    return;
+  }
+
   let [sessionId, userProfile, semesters, pesuData, gpaData] = await Promise.all([
     load("JSESSIONID"),
     load("userProfile"),
@@ -510,15 +525,8 @@ export function initializeDataSync() {
     }
   });
 
-  // Trigger sync when user logs in
-  chrome.cookies.onChanged.addListener((changeInfo) => {
-    if (changeInfo.cookie.name === "JSESSIONID" && 
-        changeInfo.cookie.domain.includes("pesuacademy.com") &&
-        !changeInfo.removed) {
-      console.log("Login detected, syncing data...");
-      syncMissingData();
-    }
-  });
+  // Logins are picked up when the first signed-in page reports in (setAcademySignedIn).
+  // Syncing on JSESSIONID changes fired on the login page and broke the login form.
 
   save(RESOURCE_CHECK_RUNNING_KEY, false);
   dedupeStoredResourceNotifications();

@@ -14,10 +14,13 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 export async function handleAcademySession(action, request) {
-  if ((await load(SESSION_KEEPER_KEY)) !== true) return null;
-  if (action === "rememberAcademyCredentials") return rememberCredentials(request.credentials || {});
+  // Checking the session works for everyone (session expiry redirect, #47).
   if (action === "probeAcademySession") return probeSession();
   if (action === "readAcademySessionToken") return readSessionToken();
+
+  // Storing credentials and signing in again need "Keep me signed in".
+  if ((await load(SESSION_KEEPER_KEY)) !== true) return null;
+  if (action === "rememberAcademyCredentials") return rememberCredentials(request.credentials || {});
   if (loginController) return null;
 
   const controller = new AbortController();

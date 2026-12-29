@@ -11,10 +11,12 @@ import {
 import { forgetStoredCredentials } from "../helpers/academyCredentials.js";
 import {
   loginToAcademy,
+  probeSession,
   readSessionToken,
   rememberCredentials
 } from "../services/academySession.js";
 import { syncPageCsrfToken } from "./csrfSync/csrfSync.js";
+import { PESU_SESSION_EXPIRED_KEY } from "../helpers/pesuAPI.js";
 import {
   ACADEMY_APP_PATH_PREFIX,
   LOG_PREFIX,
@@ -31,6 +33,10 @@ const RELOGIN_MIN_GAP_MS = SESSION_PING_INTERVAL_MS;
 const RELOGIN_BACKOFF_MS = 15 * 60 * 1000;
 const MAX_RELOGIN_REJECTIONS = 3;
 const LOGIN_PAGE_GRACE_MS = 1000;
+// Without "Keep me signed in" we only check when the user comes back to the tab,
+// so the extension does not keep idle sessions alive on its own.
+const RETURN_CHECK_MIN_GAP_MS = 30 * 1000;
+const IDLE_BEFORE_CHECK_MS = 10 * 60 * 1000;
 
 // Returns "ok", "failed" or "skipped".
 async function attemptReLogin(isCurrent) {
@@ -72,19 +78,38 @@ async function attemptReLogin(isCurrent) {
   return "failed";
 }
 
-async function settleAppPage(isCurrent) {
-  const session = await readSessionToken();
+// The App's "Session expired" dialog double-checks and then sends the user to the login page.
+function reportSessionExpired() {
+  chrome.storage.local.set({ [PESU_SESSION_EXPIRED_KEY]: true });
+}
+
+async function readSessionState(keeperOn) {
+  // The keeper needs the fresh CSRF token; a plain check only needs alive/dead.
+  if (keeperOn) return readSessionToken();
+  const alive = await probeSession();
+  return alive === null ? null : { alive, csrfToken: null };
+}
+
+async function settleAppPage(isCurrent, keeperOn) {
+  const session = await readSessionState(keeperOn);
   if (!isCurrent() || session === null) return;
   if (session.alive) {
     // User Logged in
-    syncPageCsrfToken(session.csrfToken);
+    if (keeperOn) syncPageCsrfToken(session.csrfToken);
     return;
   }
 
-  if ((await attemptReLogin(isCurrent)) !== "ok") return;
+  if (keeperOn) {
+    const result = await attemptReLogin(isCurrent);
+    if (result === "skipped") return;
+    if (result === "ok") {
+      const restored = await readSessionToken();
+      if (isCurrent() && restored?.alive) syncPageCsrfToken(restored.csrfToken);
+      return;
+    }
+  }
 
-  const restored = await readSessionToken();
-  if (isCurrent() && restored?.alive) syncPageCsrfToken(restored.csrfToken);
+  if (isCurrent()) reportSessionExpired();
 }
 
 async function settleLoginPage(isCurrent) {
@@ -121,18 +146,33 @@ function rememberLoginSubmission(event) {
   if (credentials) void rememberCredentials(credentials).catch(() => {});
 }
 
-async function settleSession() {
+let lastCheckAt = 0;
+
+async function settleSession({ keeperOnly = false } = {}) {
   const currentGeneration = generation;
   const isCurrent = () => generation === currentGeneration;
   // Default: OFF
-  if ((await load(SESSION_KEEPER_KEY)) !== true) return;
+  const keeperOn = (await load(SESSION_KEEPER_KEY)) === true;
+  if (keeperOnly && !keeperOn) return;
 
   if (hasLoginForm()) {
-    await settleLoginPage(isCurrent);
+    if (keeperOn) await settleLoginPage(isCurrent);
     return;
   }
 
-  await settleAppPage(isCurrent);
+  if (!location.pathname.startsWith(ACADEMY_APP_PATH_PREFIX)) return;
+  lastCheckAt = Date.now();
+  await settleAppPage(isCurrent, keeperOn);
+}
+
+function checkOnReturn() {
+  if (Date.now() - lastCheckAt < RETURN_CHECK_MIN_GAP_MS) return;
+  void settleSession().catch(() => {});
+}
+
+function checkAfterIdle() {
+  if (Date.now() - lastCheckAt < IDLE_BEFORE_CHECK_MS) return;
+  void settleSession().catch(() => {});
 }
 
 export function startSessionKeeper() {
@@ -142,23 +182,30 @@ export function startSessionKeeper() {
   }).catch(() => {});
   document.addEventListener("click", rememberLoginSubmission, true);
 
+  lastCheckAt = Date.now();
   if (hasLoginForm()) {
-    setTimeout(() => void settleSession().catch(() => {}), LOGIN_PAGE_GRACE_MS);
+    setTimeout(() => void settleSession({ keeperOnly: true }).catch(() => {}), LOGIN_PAGE_GRACE_MS);
   } else if (location.pathname.startsWith(ACADEMY_APP_PATH_PREFIX)) {
-    void settleSession().catch(() => {});
+    void settleSession({ keeperOnly: true }).catch(() => {});
   }
 
-  setInterval(() => void settleSession().catch(() => {}), SESSION_PING_INTERVAL_MS);
+  setInterval(() => void settleSession({ keeperOnly: true }).catch(() => {}), SESSION_PING_INTERVAL_MS);
+
+  // Session expiry (#47): check when the user comes back, and on the first
+  // click or key press after a long idle stretch on the same tab.
+  window.addEventListener("focus", checkOnReturn);
+  document.addEventListener("pointerdown", checkAfterIdle, true);
+  document.addEventListener("keydown", checkAfterIdle, true);
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes[SESSION_KEEPER_KEY]) {
       keeperEnabled = changes[SESSION_KEEPER_KEY].newValue === true;
       generation += 1;
-      void settleSession().catch(() => {});
+      void settleSession({ keeperOnly: true }).catch(() => {});
     }
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) void settleSession().catch(() => {});
+    if (!document.hidden) checkOnReturn();
   });
 }

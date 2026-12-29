@@ -1,3 +1,5 @@
+import { ACADEMY_SIGNED_IN_KEY } from "../utils/storageKeys.js";
+
 const BASE_URL = "https://www.pesuacademy.com/Academy";
 const CSRF_CACHE_TTL_MS = 5 * 60 * 1000;
 export const PESU_SESSION_EXPIRED_KEY = "pesuSessionExpired";
@@ -17,13 +19,34 @@ export function isPesuSessionExpiredError(error) {
   return error instanceof PesuSessionExpiredError;
 }
 
+const SIGNED_IN_PATH = "/Academy/s/";
+
+function markSessionExpired() {
+  chrome.storage.local.set({
+    [PESU_SESSION_EXPIRED_KEY]: true,
+    [ACADEMY_SIGNED_IN_KEY]: false
+  });
+  return new PesuSessionExpiredError();
+}
+
+// Signed-in endpoints bounce to the login page once the session is gone.
+export function isLoginRedirect(requestUrl, response) {
+  if (!response?.redirected || !String(requestUrl).includes(SIGNED_IN_PATH)) {
+    return false;
+  }
+  return !String(response.url || "").includes(SIGNED_IN_PATH);
+}
+
 export async function fetchPesu(url, options) {
   const { treat500AsSessionExpired = true, ...fetchOptions } = options || {};
   const response = await fetch(url, fetchOptions);
 
   if (response.status === 500 && treat500AsSessionExpired) {
-    chrome.storage.local.set({ [PESU_SESSION_EXPIRED_KEY]: true });
-    throw new PesuSessionExpiredError();
+    throw markSessionExpired();
+  }
+
+  if (isLoginRedirect(url, response)) {
+    throw markSessionExpired();
   }
 
   return response;

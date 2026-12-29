@@ -1,5 +1,5 @@
-import { load } from "../utils/storage.js";
-import { SESSION_KEEPER_KEY } from "../utils/storageKeys.js";
+import { load, save } from "../utils/storage.js";
+import { ACADEMY_SIGNED_IN_KEY, SESSION_KEEPER_KEY } from "../utils/storageKeys.js";
 
 export const ACADEMY_BASE_URL = "https://www.pesuacademy.com/Academy";
 export const ACADEMY_PROFILE_PATH = "/s/studentProfilePESU";
@@ -19,6 +19,10 @@ export async function probeSession() {
 
     const alive = response.url.includes(ACADEMY_PROFILE_PATH);
     controller.abort();
+    if (!alive) {
+      // Stop background syncing until a signed-in page reports in again.
+      await save(ACADEMY_SIGNED_IN_KEY, false).catch(() => {});
+    }
     return alive;
   } catch (error) {
     return null;
