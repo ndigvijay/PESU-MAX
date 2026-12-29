@@ -2,9 +2,12 @@ import { load } from "../../utils/storage.js";
 import { BACK_NAVIGATION_KEY } from "../../utils/storageKeys.js";
 import { ACADEMY_BASE_URL, ACADEMY_PROFILE_PATH } from "../../helpers/academyAuth.js";
 import { probeSession } from "../../services/academySession.js";
-import { ACADEMY_APP_PATH_PREFIX, hasLoginForm, loginFormEngaged } from "../academyPage.js";
-
-const LOGIN_PATHS = ["/Academy", "/Academy/"];
+import {
+  ACADEMY_APP_PATH_PREFIX,
+  hasLoginForm,
+  isAcademyLoginPath,
+  loginFormEngaged
+} from "../academyPage.js";
 
 function injectMainWorld() {
   const script = document.createElement("script");
@@ -43,6 +46,6 @@ load(BACK_NAVIGATION_KEY)
   .then((enabled) => {
     if (enabled !== true) return;
     if (location.pathname.startsWith(ACADEMY_APP_PATH_PREFIX)) injectMainWorld();
-    else if (LOGIN_PATHS.includes(location.pathname)) watchLoginPage();
+    else if (isAcademyLoginPath(location.pathname)) watchLoginPage();
   })
   .catch(() => {});
