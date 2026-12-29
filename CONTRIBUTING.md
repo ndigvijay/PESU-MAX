@@ -25,7 +25,7 @@ For bugs, include:
 
 ### 2. Discuss it on Discord
 
-Before writing code, discuss your solution with me on the [PESU Academy Discord server](https://discord.gg/eZ3uFs2).
+Before writing code, discuss your solution with me on the [PESU Academy Discord server](https://discord.gg/BJuyDHBm52).
 
 For new features, or for removing existing ones, also ask some users on the server whether the change would make things better.
 
@@ -80,7 +80,7 @@ Make sure your tool follows [AGENTS.md](AGENTS.md) for the most part. You are st
 
 ## Need help with Git?
 
-If you get stuck on a rebase or merge, reach out to me on [Discord](https://discord.gg/eZ3uFs2).
+If you get stuck on a rebase or merge, reach out to me on [Discord](https://discord.gg/BJuyDHBm52).
 
 ## Reviews and decisions
 
