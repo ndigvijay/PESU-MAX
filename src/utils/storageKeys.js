@@ -27,3 +27,4 @@ export const RESOURCE_CHECK_RUNNING_KEY = "resourceCheckRunning";
 export const ACADEMIC_REFRESH_DUE_AT_KEY = "academicDataRefreshDueAt";
 export const LIBRARY_PAPER_LINKS_KEY = "libraryPaperLinks";
 export const LIBRARY_PAPER_CHECKED_AT_KEY = "libraryPaperCheckedAt";
+export const MATERIAL_FILTER_KEY = "materialSearchFilter";

@@ -18,10 +18,12 @@ import { cellSx, getUnitRowSx, primaryCheckboxSx, expandButtonSx } from "../../s
 
 const UnitRow = ({ subject, unit, index }) => {
   const dispatch = useDispatch();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => !!unit.classes?.some((cls) => cls.matched));
   const { selectedUnits } = useSelector((state) => state.courseMaterial);
   const isIndeterminate = useSelector(selectIsUnitIndeterminate(unit));
   const isSelected = !!selectedUnits[unit.id];
+  // Unit names come as "Unit 1: Title"; the number is already shown.
+  const unitTitle = (unit.name || "").replace(/^\s*unit\s*\d+\s*[:\-–.]?\s*/i, "").trim();
 
   const handleToggle = () => {
     setExpanded(!expanded);
@@ -58,6 +60,15 @@ const UnitRow = ({ subject, unit, index }) => {
         </TableCell>
         <TableCell sx={{ ...cellSx, color: theme.colors.primary, fontWeight: '500' }} colSpan={2}>
           Unit {index + 1}
+          {unitTitle && (
+            <span style={{
+              marginLeft: '8px',
+              fontWeight: unit.titleMatched ? 700 : 400,
+              color: unit.titleMatched ? theme.colors.primary : theme.colors.textMuted
+            }}>
+              {unitTitle}
+            </span>
+          )}
         </TableCell>
       </TableRow>
 
