@@ -1,10 +1,8 @@
 import { getStartPage, isKnownPage, START_PAGE_ATTR, START_PAGE_HOME } from "./startPage.js";
 
-const script = document.createElement("script");
-script.src = chrome.runtime.getURL("content/startPageMain.js");
-script.async = false;
-script.onload = script.onerror = () => script.remove();
-(document.head || document.documentElement).appendChild(script);
+// The page-world half (startPageMain.js) is registered in the manifest with
+// "world": "MAIN", so it runs before Academy's scripts. This half only passes
+// the stored setting across, since the page world cannot read extension storage.
 
 getStartPage()
   .then((value) => {

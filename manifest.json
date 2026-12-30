@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "minimum_chrome_version": "88",
+  "minimum_chrome_version": "111",
   "name": "PESU-MAX",
   "version": "5.0.2",
   "action": {
@@ -23,6 +23,12 @@
       "matches": ["https://www.pesuacademy.com/*"],
       "js": ["content/startPage.js"],
       "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.pesuacademy.com/*"],
+      "js": ["content/startPageMain.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
     },
     {
       "matches": ["https://www.pesuacademy.com/*"],
@@ -75,7 +81,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["icons/pesu-logo-dark.png", "content/startPageMain.js", "content/backNavigationMain.js", "content/csrfSyncMain.js"],
+      "resources": ["icons/pesu-logo-dark.png", "content/backNavigationMain.js", "content/csrfSyncMain.js"],
       "matches": ["https://www.pesuacademy.com/*"]
     }
   ]
