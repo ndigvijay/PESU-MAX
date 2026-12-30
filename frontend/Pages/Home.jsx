@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Box, Typography, Button, Link } from "@mui/material";
+import { Alert, Box, Typography, Button, Link } from "@mui/material";
 import StarIcon from '@mui/icons-material/Star';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import { useDispatch } from "react-redux";
 import { setCurrentPage } from "../redux/sidebarSlice.js";
 import theme from "../Themes/theme.jsx";
+import { openAcademySignIn } from "../../src/services/academyTab.js";
 
 const footerLinkSx = {
   color: theme.colors.secondary,
@@ -20,6 +21,7 @@ const footerLinkSx = {
 const Home = () => {
   const dispatch = useDispatch();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [signInFailed, setSignInFailed] = useState(false);
 
   useEffect(() => {
     chrome.storage.local.get("userProfile", (result) => {
@@ -53,9 +55,13 @@ const Home = () => {
                 textAlign: 'center',
                 padding: '12px'
               }}
+              onClick={() => openAcademySignIn().catch(() => setSignInFailed(true))}
             >
               Login to pesu Academy
             </Button>
+            {signInFailed && (
+              <Alert severity="error">Could not open PESU Academy. Please open it in a new tab.</Alert>
+            )}
             <Typography variant="body1" sx={{ textAlign: 'center', padding: '12px' }}>
               if you have just logged in, please wait a minute for the data to be fetched.
             </Typography>
@@ -202,14 +208,14 @@ const Home = () => {
             Privacy Policy
           </Link>
           <Link
-            component="button"
-            type="button"
+            href="https://github.com/ndigvijay/PESU-MAX/issues"
+            target="_blank"
+            rel="noopener noreferrer"
             underline="hover"
             variant="body2"
-            onClick={() => dispatch(setCurrentPage("changelog"))}
             sx={footerLinkSx}
           >
-            Changelog
+            Report a bug
           </Link>
         </Box>
     </Box>

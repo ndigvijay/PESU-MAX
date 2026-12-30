@@ -18,6 +18,7 @@ import {
   MERGE_MODE_KEY,
   SESSION_KEEPER_KEY,
   START_PAGE_KEY,
+  TOOLBAR_POPUP_KEY,
 } from "../../src/utils/storageKeys.js";
 import { forgetStoredCredentials } from "../../src/helpers/academyCredentials.js";
 
@@ -58,12 +59,20 @@ const Settings = () => {
       </Box>
 
       <Stack spacing="16px">
-        <SettingsEditRow
-          title="Appearance"
-          description="Change the way PESU Academy looks"
-          onClick={() => dispatch(setCurrentPage("appearance"))}
-          label="Open"
-        />
+        <SettingsSection title="General">
+          <SettingsToggleRow
+            storageKey={TOOLBAR_POPUP_KEY}
+            title="Open from toolbar icon"
+            description="Hides the sidebar and opens PESU-MAX from its icon in the browser toolbar instead."
+          />
+
+          <SettingsEditRow
+            title="Appearance"
+            description="Change the way PESU Academy looks"
+            onClick={() => dispatch(setCurrentPage("appearance"))}
+            label="Open"
+          />
+        </SettingsSection>
 
         <SettingsSection title="Sign-in & navigation">
           <SettingsToggleRow

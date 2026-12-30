@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Alert, Box, Button, Paper, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -66,6 +66,16 @@ const ResultsStep = () => {
   const visibleResults = useSelector(selectVisiblePyqs);
   const { results: pageResults } = useSelector(selectPyqPage);
   const canFilterYearLocally = useSelector(selectCanFilterYearLocally);
+
+  useEffect(() => {
+    if (searchQuery.trim() && !lastQuery && !searchLoading && !searchError) {
+      dispatch(searchPyqs({
+        query: searchQuery.trim(),
+        year: selectedYear,
+        subjectName: subjectNameForCourseQuery(searchQuery.trim(), selectedCourse)
+      }));
+    }
+  }, []);
 
   const selectableResults = useMemo(
     () => visibleResults.filter((item) => item.canDownload),

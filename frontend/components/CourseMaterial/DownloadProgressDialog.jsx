@@ -13,6 +13,9 @@ import {
 } from "@mui/material";
 import theme from "../../Themes/theme.jsx";
 import { DEFAULT_MERGE_MODE } from "../../../src/helpers/mergeModes.js";
+import { clearDownloadStatus } from "../../../src/services/downloadStatusService.js";
+import { IS_EXTENSION_PAGE } from "../../../src/utils/extensionPage.js";
+import { MATERIAL_DOWNLOAD_STATUS_KEY } from "../../../src/utils/storageKeys.js";
 import { clearDownloadResult } from "../../redux/courseMaterialSlice.js";
 import {
   dialogPaperSx,
@@ -22,6 +25,11 @@ import {
   successAlertSx,
   errorAlertSx
 } from "../../styles/styles.js";
+
+const dialogTitle = (downloading, downloadResult) => {
+  if (downloading) return 'Downloading Materials...';
+  return downloadResult?.success === false ? 'Download Failed' : 'Download Complete';
+};
 
 const DownloadProgressDialog = ({ open, onClose }) => {
   const dispatch = useDispatch();
@@ -37,6 +45,7 @@ const DownloadProgressDialog = ({ open, onClose }) => {
   const handleClose = () => {
     if (!downloading) {
       dispatch(clearDownloadResult());
+      clearDownloadStatus(MATERIAL_DOWNLOAD_STATUS_KEY);
       onClose();
     }
   };
@@ -50,7 +59,7 @@ const DownloadProgressDialog = ({ open, onClose }) => {
       PaperProps={{ sx: dialogPaperSx }}
     >
       <DialogTitle sx={dialogTitleSx}>
-        {downloading ? 'Downloading Materials...' : 'Download Complete'}
+        {dialogTitle(downloading, downloadResult)}
       </DialogTitle>
       <DialogContent>
         {downloading && (
@@ -113,6 +122,11 @@ const DownloadProgressDialog = ({ open, onClose }) => {
                 }}
               >
                 Text only topics found: {downloadProgress.textPdfCount}, saved as PDF
+              </Typography>
+            )}
+            {IS_EXTENSION_PAGE && (
+              <Typography variant="body2" sx={{ mt: 1, color: theme.colors.textMuted, fontSize: '11px' }}>
+                You can close this popup. The download keeps going, and you can open it again to check on it.
               </Typography>
             )}
           </Box>

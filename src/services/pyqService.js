@@ -1,3 +1,5 @@
+import { IS_EXTENSION_PAGE } from "../utils/extensionPage.js";
+
 function sendRuntimeMessage(message) {
   return new Promise((resolve, reject) => {
     chrome.runtime.sendMessage(message, (response) => {
@@ -57,6 +59,7 @@ export const downloadSelectedCoursePyqsZip = ({ items, query }) => {
   return sendRuntimeMessage({
     action: "downloadLibraryPyqsZip",
     items,
-    query
+    query,
+    trackStatus: IS_EXTENSION_PAGE
   });
 };

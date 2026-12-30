@@ -7,6 +7,7 @@ import {
   downloadCoursePyq,
   downloadSelectedCoursePyqsZip
 } from "../../src/services/pyqService.js";
+import { DOWNLOAD_RUNNING } from "../../src/helpers/downloadStatus.js";
 
 export const ALL_PYQ_YEARS = "";
 export const PYQ_PAGE_SIZE = 10;
@@ -239,6 +240,15 @@ const pyqSlice = createSlice({
       state.bulkDownloadResult = null;
       state.bulkDownloadError = null;
     },
+    restorePyqSession: (state, action) => {
+      Object.assign(state, action.payload);
+    },
+    syncPyqDownload: (state, action) => {
+      const { state: status, result } = action.payload;
+      state.bulkDownloading = status === DOWNLOAD_RUNNING;
+      state.bulkDownloadResult = result?.data || null;
+      state.bulkDownloadError = result?.error || null;
+    },
     resetPyqState: () => initialState
   },
   extraReducers: (builder) => {
@@ -420,6 +430,8 @@ export const {
   setSelectedPyqs,
   clearPyqSelection,
   clearDownloadFeedback,
+  restorePyqSession,
+  syncPyqDownload,
   resetPyqState
 } = pyqSlice.actions;
 

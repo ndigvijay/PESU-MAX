@@ -19,9 +19,9 @@ import { searchInputSx, selectSx, downloadButtonSx } from "../../styles/styles.j
 
 const CourseMaterialFilters = ({ onDownloadClick }) => {
   const dispatch = useDispatch();
-  const [searchInput, setSearchInput] = useState("");
-  const { semester, semesters, downloading } = useSelector((state) => state.courseMaterial);
+  const { search, semester, semesters, downloading } = useSelector((state) => state.courseMaterial);
   const selectedCount = useSelector(selectSelectedCount);
+  const [searchInput, setSearchInput] = useState(search);
 
   const handleSearchChange = (event) => {
     setSearchInput(event.target.value);

@@ -52,6 +52,7 @@ const CircularButton = () => {
             onClick={handleClick}
             onMouseDown={handleMouseDown}
             disableRipple
+            aria-label="Open PESU-MAX"
             sx={{
               position: "fixed",
               top: `${topPosition}px`,

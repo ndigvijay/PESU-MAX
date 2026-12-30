@@ -45,7 +45,7 @@ const CourseMaterial = () => {
   const mergeMode = normalizeMergeMode(mergeModeSetting.value);
   
   // Redux state
-  const { search, semester, page, rowsPerPage, downloading } = useSelector(
+  const { search, semester, page, rowsPerPage, downloading, downloadResult } = useSelector(
     (state) => state.courseMaterial
   );
 
@@ -178,7 +178,7 @@ const CourseMaterial = () => {
       />
 
       <DownloadProgressDialog
-        open={downloadDialogOpen}
+        open={downloadDialogOpen || downloading || Boolean(downloadResult)}
         onClose={handleDownloadDialogClose}
       />
     </Box>

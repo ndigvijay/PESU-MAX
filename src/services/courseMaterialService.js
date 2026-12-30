@@ -1,4 +1,5 @@
 import { DEFAULT_MERGE_MODE } from "../helpers/mergeModes.js";
+import { IS_EXTENSION_PAGE } from "../utils/extensionPage.js";
 
 export const fetchPesuData = ({ search, semester, page, limit }) => {
   return new Promise((resolve, reject) => {
@@ -94,7 +95,8 @@ export const downloadMaterials = (selectedItems, contentTypes, mergeOptions = {}
       contentTypes,
       mergeOptions,
       mergeMode,
-      mergeSlides: Boolean(mergeOptions?.slides)
+      mergeSlides: Boolean(mergeOptions?.slides),
+      trackStatus: IS_EXTENSION_PAGE
     }, (response) => {
       chrome.runtime.onConnect.removeListener(progressListener);
       
