@@ -1,10 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { Box, Typography, Button, Link } from "@mui/material";
+import { Alert, Box, Typography, Button, Link } from "@mui/material";
 import StarIcon from '@mui/icons-material/Star';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import { useDispatch } from "react-redux";
 import { setCurrentPage } from "../redux/sidebarSlice.js";
 import theme from "../Themes/theme.jsx";
+import { openAcademySignIn } from "../../src/services/academyTab.js";
+import { tallPopupSx } from "../styles/styles.js";
+
+const menuButtonSx = {
+  backgroundColor: theme.colors.solid,
+  width: '100%',
+  textAlign: 'center',
+  padding: '12px',
+  ...tallPopupSx({ padding: '18px', fontSize: '16px' })
+};
 
 const footerLinkSx = {
   color: theme.colors.secondary,
@@ -14,12 +24,14 @@ const footerLinkSx = {
   '&:hover': {
     color: theme.colors.primary,
     textDecorationColor: theme.colors.primary
-  }
+  },
+  ...tallPopupSx({ fontSize: '17px' })
 };
 
 const Home = () => {
   const dispatch = useDispatch();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [signInFailed, setSignInFailed] = useState(false);
 
   useEffect(() => {
     chrome.storage.local.get("userProfile", (result) => {
@@ -41,21 +53,21 @@ const Home = () => {
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
-          padding: '16px'
+          padding: '16px',
+          ...tallPopupSx({ gap: '22px', padding: '24px 16px' })
         }}>
           {!isLoggedIn && (
             <>
             <Button
               variant="contained"
-              sx={{
-                backgroundColor: theme.colors.solid,
-                width: '100%',
-                textAlign: 'center',
-                padding: '12px'
-              }}
+              sx={menuButtonSx}
+              onClick={() => openAcademySignIn().catch(() => setSignInFailed(true))}
             >
               Login to pesu Academy
             </Button>
+            {signInFailed && (
+              <Alert severity="error">Could not open PESU Academy. Please open it in a new tab.</Alert>
+            )}
             <Typography variant="body1" sx={{ textAlign: 'center', padding: '12px' }}>
               if you have just logged in, please wait a minute for the data to be fetched.
             </Typography>
@@ -66,12 +78,7 @@ const Home = () => {
           )}
           {isLoggedIn && (<Button
             variant="contained"
-            sx={{
-              backgroundColor: theme.colors.solid,
-              width: '100%',
-              textAlign: 'center',
-              padding: '12px'
-            }}
+            sx={menuButtonSx}
             onClick={() => {
               dispatch(setCurrentPage("courseMaterial"));
             }}
@@ -80,12 +87,7 @@ const Home = () => {
           </Button>)}
           {isLoggedIn && (<Button
             variant="contained"
-            sx={{
-              backgroundColor: theme.colors.solid,
-              width: '100%',
-              textAlign: 'center',
-              padding: '12px'
-            }}
+            sx={menuButtonSx}
             onClick={() => {
               dispatch(setCurrentPage("attendance"));
             }}
@@ -94,12 +96,7 @@ const Home = () => {
           </Button>)}
           {isLoggedIn && (<Button
             variant="contained"
-            sx={{
-              backgroundColor: theme.colors.solid,
-              width: '100%',
-              textAlign: 'center',
-              padding: '12px'
-            }}
+            sx={menuButtonSx}
             onClick={() => {
               dispatch(setCurrentPage("gpaCalculator"));
             }}
@@ -108,12 +105,7 @@ const Home = () => {
           </Button>)}
           {isLoggedIn && (<Button
             variant="contained"
-            sx={{
-              backgroundColor: theme.colors.solid,
-              width: '100%',
-              textAlign: 'center',
-              padding: '12px'
-            }}
+            sx={menuButtonSx}
             onClick={() => {
               dispatch(setCurrentPage("knowYourFaculty"));
             }}
@@ -122,12 +114,7 @@ const Home = () => {
           </Button>)}
           {isLoggedIn && (<Button
             variant="contained"
-            sx={{
-              backgroundColor: theme.colors.solid,
-              width: '100%',
-              textAlign: 'center',
-              padding: '12px'
-            }}
+            sx={menuButtonSx}
             onClick={() => {
               dispatch(setCurrentPage("pyq"));
             }}
@@ -142,10 +129,11 @@ const Home = () => {
               gap: '8px',
               padding: '12px',
               border: `1px solid ${theme.colors.primary}`,
-              borderRadius: '8px'
+              borderRadius: '8px',
+              ...tallPopupSx({ gap: '14px', padding: '20px' })
             }}
           >
-            <Typography variant="body2" sx={{ textAlign: 'center' }}>
+            <Typography variant="body2" sx={{ textAlign: 'center', ...tallPopupSx({ fontSize: '15px' }) }}>
               Enjoying PESU MAX? Show some love by starring the repo on GitHub!
             </Typography>
             <Button
@@ -161,6 +149,7 @@ const Home = () => {
                 borderColor: theme.colors.secondary,
                 textTransform: 'none',
                 fontWeight: 600,
+                ...tallPopupSx({ padding: '8px 20px', fontSize: '15px' }),
                 "&:hover": {
                   color: theme.colors.primary,
                   borderColor: theme.colors.secondaryHover,
@@ -202,14 +191,14 @@ const Home = () => {
             Privacy Policy
           </Link>
           <Link
-            component="button"
-            type="button"
+            href="https://github.com/ndigvijay/PESU-MAX/issues"
+            target="_blank"
+            rel="noopener noreferrer"
             underline="hover"
             variant="body2"
-            onClick={() => dispatch(setCurrentPage("changelog"))}
             sx={footerLinkSx}
           >
-            Changelog
+            Report a bug
           </Link>
         </Box>
     </Box>

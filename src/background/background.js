@@ -1,4 +1,5 @@
 import { handleAcademySession } from "./academySession.js";
+import { initNewFeatureBadge } from "./newFeatureBadge.js";
 import { load } from "../utils/storage.js";
 import { getPESUDataPagination, getAllPESUDataNested } from "../helpers/getStorageData.js";
 import { handleBulkDownload, handleNotificationDownload } from "../helpers/downloadController.js";
@@ -15,6 +16,20 @@ import {
   openLibraryPyq,
   searchLibraryPyqs
 } from "../services/libraryPyq.js";
+import { keepWorkerAlive, settleInterruptedDownloads, trackDownload } from "../helpers/downloadStatus.js";
+import { PYQ_DOWNLOAD_STATUS_KEY } from "../utils/storageKeys.js";
+
+async function handlePyqsZipDownload({ items, query, trackStatus }) {
+  const tracker = trackStatus ? await trackDownload(PYQ_DOWNLOAD_STATUS_KEY) : null;
+  try {
+    const data = await downloadLibraryPyqsZip({ items, query });
+    await tracker?.finish({ success: true, data });
+    return data;
+  } catch (error) {
+    await tracker?.finish({ success: false, error: error.message });
+    throw error;
+  }
+}
 
 // get from storage and send to frontend
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -68,7 +83,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   if (request.action === "refetchPESUData") {
-    refreshAcademicData({ includeResources: true })
+    keepWorkerAlive(() => refreshAcademicData({ includeResources: true }))
       .then(() => sendResponse({ data: true }))
       .catch((error) => sendResponse({ error: error.message }));
 
@@ -78,20 +93,21 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "downloadSelectedMaterials") {
     // 2=slides, 3=notes, 5=assignments, 6=qb, 7=qa
     // If not provided, defaults to slides only [2]
-    handleBulkDownload(
+    keepWorkerAlive(() => handleBulkDownload(
       request.selectedItems,
       request.contentTypes,
       request.mergeOptions,
       request.mergeSlides,
       request.mergeMode,
+      request.trackStatus,
       sender,
       sendResponse
-    );
+    )).catch((error) => sendResponse({ error: error.message }));
     return true;
   }
 
   if (request.action === "downloadResourceNotification") {
-    handleNotificationDownload(request.notification, sendResponse);
+    keepWorkerAlive(() => handleNotificationDownload(request.notification, sendResponse));
     return true;
   }
 
@@ -175,7 +191,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   if (request.action === "downloadLibraryPyq") {
-    downloadLibraryPyq(request.paper || {})
+    keepWorkerAlive(() => downloadLibraryPyq(request.paper || {}))
       .then((data) => sendResponse({ data }))
       .catch((error) => sendResponse({ error: error.message }));
     return true;
@@ -189,15 +205,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   if (request.action === "downloadLibraryPyqsZip") {
-    downloadLibraryPyqsZip({
-      items: request.items,
-      query: request.query
-    })
+    keepWorkerAlive(() => handlePyqsZipDownload(request))
       .then((data) => sendResponse({ data }))
       .catch((error) => sendResponse({ error: error.message }));
     return true;
   }
 });
+
+settleInterruptedDownloads();
+initNewFeatureBadge();
 
 // Initialize data sync with alarms
 initializeDataSync();

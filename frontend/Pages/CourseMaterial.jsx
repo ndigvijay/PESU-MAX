@@ -31,6 +31,7 @@ import {
 import useStoredSetting from "../components/Settings/useStoredSetting.js";
 import { MERGE_MODE_KEY } from "../../src/utils/storageKeys.js";
 import { DEFAULT_MERGE_MODE, normalizeMergeMode } from "../../src/helpers/mergeModes.js";
+import { tallPopupSx } from "../styles/styles.js";
 
 const CourseMaterial = () => {
   const dispatch = useDispatch();
@@ -45,7 +46,7 @@ const CourseMaterial = () => {
   const mergeMode = normalizeMergeMode(mergeModeSetting.value);
   
   // Redux state
-  const { search, semester, page, rowsPerPage, downloading } = useSelector(
+  const { search, semester, page, rowsPerPage, downloading, downloadResult } = useSelector(
     (state) => state.courseMaterial
   );
 
@@ -153,7 +154,9 @@ const CourseMaterial = () => {
       gap: '12px',
       padding: '12px',
       height: '100%',
-      overflow: 'hidden'
+      overflow: 'hidden',
+      '@media (max-height: 600px)': { gap: '8px', padding: '8px 0 0' },
+      ...tallPopupSx({ padding: '12px 0' })
     }}>
       <CourseMaterialHeader />
       
@@ -178,7 +181,7 @@ const CourseMaterial = () => {
       />
 
       <DownloadProgressDialog
-        open={downloadDialogOpen}
+        open={downloadDialogOpen || downloading || Boolean(downloadResult)}
         onClose={handleDownloadDialogClose}
       />
     </Box>

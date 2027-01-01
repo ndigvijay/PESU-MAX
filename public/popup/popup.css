@@ -1,0 +1,45 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  width: 520px;
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--pesu-max-ui-surface);
+  color: var(--pesu-max-ui-text);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.43;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+body .MuiDialog-container > .MuiDialog-paper {
+  width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  margin: 12px;
+}
+
+@media (min-height: 760px) {
+  body .MuiDialog-container > .MuiDialog-paper,
+  .MuiMenu-list,
+  .MuiTooltip-tooltip {
+    zoom: 1.2;
+  }
+}
+
+body::-webkit-scrollbar {
+  display: none;
+}
