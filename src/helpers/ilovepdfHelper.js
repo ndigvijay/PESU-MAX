@@ -2,6 +2,7 @@ const ILOVE_PDF_BASE_URL = "https://www.ilovepdf.com";
 const DEFAULT_CONVERSION_CONCURRENCY = 5;
 const RETRY_DELAYS_MS = [500, 1500];
 const UPLOAD_CHUNK_SIZE_BYTES = 2 * 1024 * 1024;
+const VISIT_TOKEN_PREFIX = "visit-token";
 
 const OFFICE_CONVERSION_CONFIG = {
   ".ppt": {
@@ -155,6 +156,8 @@ async function fetchTaskConfig(toolPath) {
     config.taskId = taskIdMatch[1];
   }
 
+  config.token = resolveToken(config.token, html);
+
   if (!config.taskId || !config.token) {
     throw new Error("Invalid iLovePDF task config");
   }
@@ -162,9 +165,30 @@ async function fetchTaskConfig(toolPath) {
   return config;
 }
 
+function resolveToken(token, html) {
+  if (!String(token).startsWith(VISIT_TOKEN_PREFIX)) {
+    return token;
+  }
+
+  const visitTokensMatch = html.match(/visitTokens["']?\s*:\s*({[\s\S]*?}\s*})/);
+  let visitToken;
+
+  try {
+    visitToken = JSON.parse(visitTokensMatch?.[1] ?? "{}")[token]?.token;
+  } catch (_error) {
+    visitToken = null;
+  }
+
+  if (!visitToken) {
+    throw new Error("Could not read the iLovePDF visit token");
+  }
+
+  return visitToken;
+}
+
 function getWorkerServer(config) {
   const candidate = Array.isArray(config.servers) && config.servers.length > 0
-    ? config.servers[0]
+    ? config.servers[Math.floor(Math.random() * config.servers.length)]
     : config.workerServer;
 
   if (!candidate) {
