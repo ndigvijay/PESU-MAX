@@ -163,6 +163,10 @@ module.exports = (env, argv) => {
             to: 'content/themeDark.css'
           },
           {
+            from: 'public/content/loginRedesign.css',
+            to: 'content/loginRedesign.css'
+          },
+          {
             from: 'public/content/menuIcons.css',
             to: 'content/menuIcons.css'
           },
@@ -177,6 +181,14 @@ module.exports = (env, argv) => {
           {
             from: 'public/icons/pesu-logo-dark.png',
             to: 'icons/pesu-logo-dark.png'
+          },
+          {
+            from: 'public/icons/pesu-max-mark-light.svg',
+            to: 'icons/pesu-max-mark-light.svg'
+          },
+          {
+            from: 'public/icons/pesu-max-mark-dark.svg',
+            to: 'icons/pesu-max-mark-dark.svg'
           },
           {
             from: 'public/icons/icon16.png',

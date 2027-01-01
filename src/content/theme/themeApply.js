@@ -5,6 +5,7 @@ export const THEME_ATTR = "data-pesu-max-theme";
 export const DARK_ATTR = "data-pesu-max-dark";
 export const DARK_ACCENT_ATTR = "data-pesu-max-dark-accent";
 export const FONT_ATTR = "data-pesu-max-font";
+export const LOGIN_ATTR = "data-pesu-max-login";
 
 const optionFor = (options, value) =>
   options.find((option) => option.value === value && option.value !== DEFAULT_THEME_VALUE);

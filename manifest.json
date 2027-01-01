@@ -55,6 +55,11 @@
     },
     {
       "matches": ["https://www.pesuacademy.com/*"],
+      "css": ["content/loginRedesign.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.pesuacademy.com/*"],
       "css": ["content/menuIcons.css"],
       "run_at": "document_start"
     },
@@ -75,7 +80,14 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["icons/pesu-logo-dark.png", "content/startPageMain.js", "content/backNavigationMain.js", "content/csrfSyncMain.js"],
+      "resources": [
+        "icons/pesu-logo-dark.png",
+        "icons/pesu-max-mark-light.svg",
+        "icons/pesu-max-mark-dark.svg",
+        "content/startPageMain.js",
+        "content/backNavigationMain.js",
+        "content/csrfSyncMain.js"
+      ],
       "matches": ["https://www.pesuacademy.com/*"]
     }
   ]

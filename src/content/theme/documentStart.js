@@ -5,14 +5,17 @@ import {
   THEME_FONT_KEY,
   THEME_PALETTE_KEY,
 } from "../../utils/storageKeys.js";
-import { ACADEMY_APP_PATH_PREFIX } from "../academyPage.js";
-import { applyTheme, themeValues } from "./themeApply.js";
+import { isAcademyLoginPath, isAcademyThemePath } from "../academyPage.js";
+import { LOGIN_ATTR, applyTheme, themeValues } from "./themeApply.js";
 import { readThemeMirror } from "./themeMirror.js";
 
 const apply = (values) => applyTheme(themeValues(values));
 
+if (isAcademyLoginPath(location.pathname)) {
+  document.documentElement.setAttribute(LOGIN_ATTR, "");
+}
 
-if (location.pathname.startsWith(ACADEMY_APP_PATH_PREFIX)) {
+if (isAcademyThemePath(location.pathname)) {
   const mirrored = readThemeMirror();
 
   if (mirrored) apply(mirrored);

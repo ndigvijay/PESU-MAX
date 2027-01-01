@@ -1,0 +1,602 @@
+/* Login page only. Scoped so the existing PESU form and handlers stay untouched. */
+html[data-pesu-max-login] {
+  color-scheme: light;
+  --login-page-bg: var(--pesu-max-bg, #f8f8f8);
+  --login-form-width: 420px;
+  --login-support-width: 320px;
+  --login-page-x: clamp(24px, 2.5vw, 40px);
+  --login-field-focus-bg: var(--pesu-max-ui-surface);
+  --login-otp-icon-filter: none;
+}
+
+html[data-pesu-max-login][data-pesu-max-dark] {
+  color-scheme: dark;
+  --login-field-focus-bg: var(--pesu-max-ui-surface-alt);
+  --login-otp-icon-filter: grayscale(1) brightness(0) invert(1);
+}
+
+html[data-pesu-max-login] body,
+html[data-pesu-max-login] .login-header,
+html[data-pesu-max-login] .login-header *,
+html[data-pesu-max-login] .login-body,
+html[data-pesu-max-login] .login-body *,
+html[data-pesu-max-login] .login-footer,
+html[data-pesu-max-login] .login-footer * {
+  box-sizing: border-box;
+}
+
+html[data-pesu-max-login],
+html[data-pesu-max-login] body {
+  background-color: var(--login-page-bg) !important;
+}
+
+html[data-pesu-max-login] body {
+  min-height: 100vh;
+  height: auto !important;
+  margin: 0;
+  padding: 24px var(--login-page-x) 20px;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  color: var(--pesu-max-ui-text);
+  background-image: none !important;
+  background-size: auto !important;
+  background-position: 0 0 !important;
+  background-repeat: no-repeat !important;
+  font-family: var(
+    --pesu-max-font,
+    "Open Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif
+  );
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The host logo is swapped for the PESU-MAX mark */
+html[data-pesu-max-login] .login-header {
+  position: static !important;
+  z-index: auto !important;
+  flex: none;
+  width: 100%;
+  margin: 0;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+html[data-pesu-max-login] .login-header > div {
+  display: flex;
+  align-items: center;
+  float: none !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-pesu-max-login] .login-header img[src*="logoPesu"] {
+  content: url("chrome-extension://__MSG_@@extension_id__/icons/pesu-max-mark-light.svg");
+  display: block !important;
+  width: 48px !important;
+  height: 48px !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: contain;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-pesu-max-login][data-pesu-max-dark] .login-header img[src*="logoPesu"] {
+  content: url("chrome-extension://__MSG_@@extension_id__/icons/pesu-max-mark-dark.svg");
+}
+
+html[data-pesu-max-login] .login-body {
+  flex: 1 0 auto;
+  width: 100%;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 24px 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0;
+  justify-content: stretch;
+  align-items: stretch;
+  align-content: stretch;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+html[data-pesu-max-login] .login-body > .lgn-wrapper-half {
+  position: relative !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  float: none !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  vertical-align: top !important;
+}
+
+html[data-pesu-max-login] .login-body > .lgn-wrapper-half:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--pesu-max-ui-line);
+}
+
+html[data-pesu-max-login] .lgn-form-wrap {
+  width: 100% !important;
+  max-width: var(--login-form-width);
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+}
+
+html[data-pesu-max-login] .login-body > .lgn-wrapper-half:nth-child(2) .lgn-support-lnk {
+  position: static !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  max-width: var(--login-support-width);
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-pesu-max-login] .lgn_link_title {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--pesu-max-ui-heading) !important;
+  font-size: 32px !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.4px;
+}
+
+html[data-pesu-max-login] .login-msg {
+  margin: 20px 0 0 !important;
+  padding: 10px 12px !important;
+  color: var(--pesu-max-ui-error) !important;
+  background: var(--pesu-max-ui-danger-tint) !important;
+  border: 1px solid var(--pesu-max-ui-danger-border) !important;
+  border-radius: 10px !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+html[data-pesu-max-login] .login-msg[hidden] {
+  display: none !important;
+}
+
+html[data-pesu-max-login] .login-form {
+  margin-top: 28px !important;
+}
+
+html[data-pesu-max-login] .login-form form,
+html[data-pesu-max-login] .login-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+html[data-pesu-max-login] .login-form .form-group {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+}
+
+html[data-pesu-max-login] .login-form .form-group:last-of-type {
+  margin-bottom: 0 !important;
+}
+
+html[data-pesu-max-login] .login-form .form-group .login-form-control {
+  display: block !important;
+  width: 100% !important;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  color: var(--pesu-max-ui-text) !important;
+  background: transparent !important;
+  border: 1.5px solid var(--pesu-max-ui-card-border) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+html[data-pesu-max-login] .login-form .form-group .login-form-control::placeholder {
+  color: var(--pesu-max-ui-text-muted) !important;
+  opacity: 1 !important;
+  font-weight: 400 !important;
+  text-transform: none !important;
+}
+
+html[data-pesu-max-login] .login-form .form-group .login-form-control:hover {
+  border-color: var(--pesu-max-ui-border-strong) !important;
+}
+
+html[data-pesu-max-login] .login-form .form-group .login-form-control:focus {
+  outline: none !important;
+  background: var(--login-field-focus-bg) !important;
+  border-color: var(--pesu-max-ui-primary) !important;
+  box-shadow: 0 0 0 3px var(--pesu-max-ui-primary-tint) !important;
+}
+
+html[data-pesu-max-login] .login-form .form-group .login-form-control:-webkit-autofill {
+  -webkit-text-fill-color: var(--pesu-max-ui-text);
+  box-shadow: 0 0 0 100px var(--pesu-max-ui-surface-alt) inset;
+}
+
+html[data-pesu-max-login] .login-form .password-wrapper {
+  position: relative !important;
+  margin-bottom: 16px !important;
+}
+
+html[data-pesu-max-login] .password-wrapper .login-form-control {
+  padding-right: 50px !important;
+}
+
+html[data-pesu-max-login] .password-wrapper #eyeIcon {
+  position: absolute !important;
+  top: 50% !important;
+  right: 8px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--pesu-max-ui-text-muted) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-size: 15px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  transform: translateY(-50%) !important;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+html[data-pesu-max-login] .password-wrapper #eyeIcon:hover {
+  color: var(--pesu-max-ui-text) !important;
+  background: var(--pesu-max-ui-tint) !important;
+}
+
+html[data-pesu-max-login] .password-wrapper #eyeIcon:focus-visible {
+  outline: 2px solid var(--pesu-max-ui-focus-ring);
+  outline-offset: 1px;
+}
+
+html[data-pesu-max-login] .login-form .btn {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-height: 48px;
+  margin: 0 !important;
+  padding: 0 18px !important;
+  color: var(--pesu-max-ui-on-primary) !important;
+  background: var(--pesu-max-ui-primary) !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 80ms ease;
+}
+
+html[data-pesu-max-login] .login-form .btn:hover,
+html[data-pesu-max-login] .login-form .btn:focus {
+  color: var(--pesu-max-ui-on-primary) !important;
+  background: var(--pesu-max-ui-primary-hover) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+html[data-pesu-max-login] .login-form .btn:focus-visible {
+  outline: 2px solid var(--pesu-max-ui-focus-ring) !important;
+  outline-offset: 3px !important;
+}
+
+html[data-pesu-max-login] .login-form .btn:active {
+  transform: translateY(1px);
+}
+
+html[data-pesu-max-login] .login-form .btn:disabled {
+  color: var(--pesu-max-ui-text-disabled) !important;
+  background: var(--pesu-max-ui-raised) !important;
+  cursor: not-allowed;
+}
+
+html[data-pesu-max-login] .lgn-separator-text {
+  position: static !important;
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: 100% !important;
+  margin: 20px 0 16px !important;
+  color: var(--pesu-max-ui-text-muted) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.6px;
+}
+
+html[data-pesu-max-login] .lgn-separator-text::before,
+html[data-pesu-max-login] .lgn-separator-text::after {
+  content: "";
+  display: block !important;
+  position: static !important;
+  flex: 1;
+  width: auto !important;
+  height: 1px !important;
+  top: auto !important;
+  background: var(--pesu-max-ui-line) !important;
+}
+
+html[data-pesu-max-login] .lgn-separator-text span {
+  position: static !important;
+  z-index: auto !important;
+  display: inline !important;
+  width: auto !important;
+  margin: 0 !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  text-align: center;
+  background: none !important;
+  border-radius: 0 !important;
+}
+
+html[data-pesu-max-login] a.googlelnk {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px;
+  width: 100% !important;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  color: var(--pesu-max-ui-heading) !important;
+  background: transparent !important;
+  border: 1.5px solid var(--pesu-max-ui-card-border) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  text-align: center;
+  text-decoration: none !important;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+html[data-pesu-max-login] a.googlelnk:hover,
+html[data-pesu-max-login] a.googlelnk:focus {
+  color: var(--pesu-max-ui-heading-hover) !important;
+  background: var(--pesu-max-ui-tint) !important;
+  border-color: var(--pesu-max-ui-border-strong) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+html[data-pesu-max-login] a.googlelnk:focus-visible {
+  outline: 2px solid var(--pesu-max-ui-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+html[data-pesu-max-login] a.googlelnk img[src*="mobile_icon"] {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 5px !important;
+  left: auto !important;
+  top: auto !important;
+  object-fit: contain !important;
+  background: var(--pesu-max-ui-primary-tint) !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  filter: var(--login-otp-icon-filter);
+}
+
+html[data-pesu-max-login] a.login-frm-lnk {
+  display: inline-flex !important;
+  align-items: center;
+  margin-top: 20px !important;
+  padding: 0 !important;
+  color: var(--pesu-max-ui-heading) !important;
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 4px;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  text-decoration: underline !important;
+  text-decoration-color: var(--pesu-max-ui-primary) !important;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+html[data-pesu-max-login] a.login-frm-lnk:hover,
+html[data-pesu-max-login] a.login-frm-lnk:focus {
+  color: var(--pesu-max-ui-heading-hover) !important;
+  text-decoration-color: var(--pesu-max-ui-heading-hover) !important;
+  text-shadow: none !important;
+  outline: none !important;
+}
+
+html[data-pesu-max-login] a.login-frm-lnk:focus-visible {
+  outline: 2px solid var(--pesu-max-ui-focus-ring) !important;
+  outline-offset: 4px !important;
+}
+
+html[data-pesu-max-login] .lgn_link_wrapper {
+  position: static !important;
+  z-index: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px;
+  width: 100% !important;
+  max-width: var(--login-support-width);
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+html[data-pesu-max-login] .lgn_link_wrapper a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  color: var(--pesu-max-ui-heading) !important;
+  background: transparent !important;
+  border: 1.5px solid var(--pesu-max-ui-card-border) !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  text-decoration: none !important;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+html[data-pesu-max-login] .lgn_link_wrapper a:hover,
+html[data-pesu-max-login] .lgn_link_wrapper a:focus {
+  color: var(--pesu-max-ui-heading-hover) !important;
+  background: var(--pesu-max-ui-tint) !important;
+  border-color: var(--pesu-max-ui-border-strong) !important;
+  outline: none !important;
+}
+
+html[data-pesu-max-login] .lgn_link_wrapper a:focus-visible {
+  outline: 2px solid var(--pesu-max-ui-focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+html[data-pesu-max-login] .lgn_link_wrapper a > span[aria-hidden="true"] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  color: var(--pesu-max-ui-text-muted) !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+
+html[data-pesu-max-login] .login-footer {
+  position: static !important;
+  flex: none;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--pesu-max-ui-text-muted) !important;
+  background: transparent !important;
+  border: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.5;
+  text-align: left !important;
+}
+
+html[data-pesu-max-login] .login-footer .container-fluid,
+html[data-pesu-max-login] .login-footer .row {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-pesu-max-login] .login-footer p {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  text-align: left !important;
+}
+
+/* Desktop is the design target. */
+@media (max-width: 880px) {
+  html[data-pesu-max-login] .login-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 36px;
+    align-content: center;
+    padding: 28px 0 !important;
+  }
+
+  html[data-pesu-max-login] .login-body > .lgn-wrapper-half:nth-child(2)::before {
+    display: none !important;
+  }
+
+  html[data-pesu-max-login] .login-body > .lgn-wrapper-half:nth-child(2) .lgn-support-lnk {
+    max-width: none;
+  }
+
+  html[data-pesu-max-login] .lgn_link_wrapper {
+    max-width: none;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+  }
+
+  html[data-pesu-max-login] .lgn_link_wrapper a {
+    flex: 1 1 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-pesu-max-login] .login-header *,
+  html[data-pesu-max-login] .login-body *,
+  html[data-pesu-max-login] .login-footer * {
+    transition-duration: 0.01ms !important;
+  }
+}

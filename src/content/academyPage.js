@@ -10,6 +10,7 @@ export const SIDE_MENU_STATE_ATTR = "data-name";
 export const SIDE_MENU_SHOWN = "shown";
 export const SIDE_MENU_HIDDEN = "hidden";
 export const ACADEMY_APP_PATH_PREFIX = "/Academy/s/";
+const ACADEMY_LOGIN_PATHS = ["/Academy", "/Academy/"];
 export const ACADEMY_HOME_URL_MARKER = "/Home/";
 export const LOG_PREFIX = "[PESU-MAX]";
 export const CSRF_META_SELECTOR = 'meta[name="csrf-token"]';
@@ -21,6 +22,10 @@ const LOGIN_CAPTCHA_SELECTOR = "#captchaInput, #captchaImg";
 // PESU's handler calls form.submit(), which skips the submit event; Enter also lands here as a click.
 const LOGIN_SUBMIT_SELECTOR = '[id^="postloginform"]';
 const LEGACY_SITE_PASSWORD_STORAGE_KEY = "clientpassword";
+
+export const isAcademyLoginPath = (pathname) => ACADEMY_LOGIN_PATHS.includes(pathname);
+export const isAcademyThemePath = (pathname) =>
+  pathname.startsWith(ACADEMY_APP_PATH_PREFIX) || isAcademyLoginPath(pathname);
 
 export const menuItems = (list) =>
   [...list.children].filter((el) => el.tagName === "LI" && el.id.startsWith(MENU_ITEM_ID_PREFIX));
