@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, createSelector } from "@reduxjs/toolkit";
 import {
   fetchPesuData as fetchPesuDataApi,
   fetchSemesters as fetchSemestersApi,
@@ -37,11 +37,12 @@ export const fetchSemesters = createAsyncThunk(
 export const downloadSelectedMaterials = createAsyncThunk(
   "courseMaterial/downloadSelectedMaterials",
   async ({ contentTypes, mergeOptions = DEFAULT_MERGE_SELECTION, mergeMode = DEFAULT_MERGE_MODE }, { getState, dispatch, rejectWithValue }) => {
-    try {
+    const { selectedClasses } = getState().courseMaterial;
+    dispatch(clearAllSelections());
 
+    try {
       const normalizedMergeMode = normalizeMergeMode(mergeMode);
       const allData = await fetchAllPesuData();
-      const { selectedClasses } = getState().courseMaterial;
       
       const selectedItems = [];
       if (allData && Array.isArray(allData)) {
@@ -107,6 +108,9 @@ export const downloadSelectedMaterials = createAsyncThunk(
     }
   }
 );
+
+const classSelection = (subject, unit, selected) =>
+  selected ? { subjectId: subject.id, unitId: unit.id } : false;
 
 const initialState = {
   // Data
@@ -178,7 +182,7 @@ const courseMaterialSlice = createSlice({
       subject.units?.forEach(unit => {
         state.selectedUnits[unit.id] = selected;
         unit.classes?.forEach(cls => {
-          state.selectedClasses[cls.id] = selected;
+          state.selectedClasses[cls.id] = classSelection(subject, unit, selected);
         });
       });
     },
@@ -189,7 +193,7 @@ const courseMaterialSlice = createSlice({
       
       // Cascade to all classes under this unit
       unit.classes?.forEach(cls => {
-        state.selectedClasses[cls.id] = selected;
+        state.selectedClasses[cls.id] = classSelection(subject, unit, selected);
       });
       
       // Update subject selection based on units
@@ -209,7 +213,7 @@ const courseMaterialSlice = createSlice({
     
     selectClass: (state, action) => {
       const { subject, unit, cls, selected } = action.payload;
-      state.selectedClasses[cls.id] = selected;
+      state.selectedClasses[cls.id] = classSelection(subject, unit, selected);
       
       // Update unit selection based on classes
       const allClassesSelected = unit.classes?.every(c => 
@@ -334,6 +338,18 @@ const courseMaterialSlice = createSlice({
 // Selectors
 export const selectSelectedCount = (state) => 
   Object.values(state.courseMaterial.selectedClasses).filter(Boolean).length;
+
+export const selectSelectionSummary = createSelector(
+  (state) => state.courseMaterial.selectedClasses,
+  (selectedClasses) => {
+    const selected = Object.values(selectedClasses).filter(Boolean);
+    return {
+      courses: new Set(selected.map((item) => item.subjectId)).size,
+      units: new Set(selected.map((item) => `${item.subjectId}:${item.unitId}`)).size,
+      classes: selected.length
+    };
+  }
+);
 
 export const selectIsSubjectIndeterminate = (subject) => (state) => {
   const { selectedUnits } = state.courseMaterial;

@@ -5,6 +5,7 @@ import { Box } from "@mui/material";
 // Components
 import CourseMaterialHeader from "../components/CourseMaterial/CourseMaterialHeader.jsx";
 import CourseMaterialFilters from "../components/CourseMaterial/CourseMaterialFilters.jsx";
+import SelectionSummary from "../components/CourseMaterial/SelectionSummary.jsx";
 import CourseMaterialTable from "../components/CourseMaterial/CourseMaterialTable.jsx";
 import ContentTypeDialog from "../components/CourseMaterial/ContentTypeDialog.jsx";
 import MergeSlidesDialog from "../components/CourseMaterial/MergeSlidesDialog.jsx";
@@ -162,6 +163,8 @@ const CourseMaterial = () => {
       
       <CourseMaterialFilters onDownloadClick={handleDownloadClick} />
       
+      <SelectionSummary />
+
       <CourseMaterialTable />
 
       <ContentTypeDialog

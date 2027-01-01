@@ -47,14 +47,24 @@ async function dropMissingSelections(material) {
 
   const subjects = await fetchAllPesuData().catch(() => []);
   const units = subjects.flatMap((subject) => subject.units || []);
-  const classes = units.flatMap((unit) => unit.classes || []);
+  const classParents = new Map(
+    subjects.flatMap((subject) =>
+      (subject.units || []).flatMap((unit) =>
+        (unit.classes || []).map((cls) => [String(cls.id), { subjectId: subject.id, unitId: unit.id }])
+      )
+    )
+  );
   const idSet = (items) => new Set(items.map((item) => String(item.id)));
 
   return {
     ...material,
     selectedSubjects: keepKnown(selectedSubjects, idSet(subjects)),
     selectedUnits: keepKnown(selectedUnits, idSet(units)),
-    selectedClasses: keepKnown(selectedClasses, idSet(classes)),
+    selectedClasses: Object.fromEntries(
+      selectedIds(selectedClasses)
+        .filter((id) => classParents.has(id))
+        .map((id) => [id, classParents.get(id)])
+    ),
   };
 }
 
