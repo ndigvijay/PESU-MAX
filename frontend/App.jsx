@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
 import { Provider } from "react-redux";
 import { store } from "./redux/store.jsx";
-import Sidebar from "./components/SideBar.jsx";
-import CircularButton from "./components/CircularButton.jsx";
+import PagePanel from "./components/PagePanel.jsx";
 import { PESU_SESSION_EXPIRED_KEY } from "../src/helpers/pesuAPI.js";
 import { ACADEMY_APP_PATH_PREFIX } from "../src/content/academyPage.js";
 import theme from "./Themes/theme.jsx";
@@ -42,8 +41,7 @@ const App = () => {
 
     return (
         <Provider store={store}>
-            <CircularButton/>
-            <Sidebar/>
+            <PagePanel/>
             <Dialog
                 open={sessionExpired}
                 disableEscapeKeyDown

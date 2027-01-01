@@ -4,7 +4,7 @@ import SettingsRow from "./SettingsRow.jsx";
 import useStoredSetting from "./useStoredSetting.js";
 import { switchSx, popupSecondaryButtonSx } from "../../styles/styles.js";
 
-const SettingsToggleRow = ({ storageKey, title, description, onDisable, disabled }) => {
+const SettingsToggleRow = ({ storageKey, title, description, onDisable, disabled, isNew }) => {
   const setting = useStoredSetting(storageKey, false, title);
   const [clearing, setClearing] = useState(false);
   const [cleanupError, setCleanupError] = useState("");
@@ -30,7 +30,7 @@ const SettingsToggleRow = ({ storageKey, title, description, onDisable, disabled
 
   return (
     <Stack spacing={1}>
-      <SettingsRow title={title} description={description}>
+      <SettingsRow title={title} description={description} isNew={isNew}>
         <Switch
           checked={setting.value === true}
           onChange={handleChange}

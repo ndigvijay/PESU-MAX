@@ -1,18 +1,12 @@
-import React, { useState, useSyncExternalStore } from "react";
-import { useDispatch } from "react-redux";
+import React, { useState } from "react";
 import { Typography } from "@mui/material";
-import { closeSidebar } from "../../redux/sidebarSlice.js";
 import SettingsSelectRow from "./SettingsSelectRow.jsx";
 import SettingsToggleRow from "./SettingsToggleRow.jsx";
 import SettingsEditRow from "./SettingsEditRow.jsx";
 import DockSectionsDialog from "../SideMenuDock/DockSectionsDialog.jsx";
+import useMenuReorder from "./useMenuReorder.js";
 import useStoredSetting from "./useStoredSetting.js";
 import { settingsHintSx, settingsWarningSx } from "../../styles/styles.js";
-import {
-  getMenuReorderSnapshot,
-  startMenuEdit,
-  subscribeToMenuReorder,
-} from "../../../src/content/menuReorder";
 import {
   MENU_ICONS_KEY,
   SIDE_MENU_DOCK_KEY,
@@ -25,22 +19,11 @@ const SIDE_MENU_STYLE_OPTIONS = [
 ];
 
 const SideMenuSettings = () => {
-  const dispatch = useDispatch();
   const [dockSectionsOpen, setDockSectionsOpen] = useState(false);
   const dock = useStoredSetting(SIDE_MENU_DOCK_KEY, false, "Side menu style");
   const dockOn = dock.ready && dock.value === true;
   const classicOn = dock.ready && dock.value !== true;
-  const { canReorder, isEditing } = useSyncExternalStore(
-    subscribeToMenuReorder,
-    getMenuReorderSnapshot,
-    getMenuReorderSnapshot
-  );
-
-  const handleMenuEdit = () => {
-    if (startMenuEdit()) {
-      dispatch(closeSidebar());
-    }
-  };
+  const { canReorder, isEditing, startEdit } = useMenuReorder();
 
   return (
     <>
@@ -77,7 +60,7 @@ const SideMenuSettings = () => {
         <SettingsEditRow
           title="Re-order side menu"
           description="Drag the side-menu into the order you want."
-          onClick={handleMenuEdit}
+          onClick={startEdit}
           disabled={!canReorder || isEditing}
           label={isEditing ? "Editing" : "Edit"}
         />

@@ -1,5 +1,12 @@
 import theme from "../Themes/theme.jsx";
+import { IS_EXTENSION_PAGE } from "../../src/utils/extensionPage.js";
 
+const TALL_POPUP_QUERY = "@media (min-height: 760px)";
+
+export const tallPopupSx = (styles) => (IS_EXTENSION_PAGE ? { [TALL_POPUP_QUERY]: styles } : {});
+
+// Chrome 128+ only: older versions misplace menus anchored inside zoomed content.
+export const popupPageZoomSx = "currentCSSZoom" in Element.prototype ? tallPopupSx({ zoom: 1.2 }) : {};
 
 
 // Table header cell styles
@@ -271,6 +278,12 @@ export const settingsRowSx = {
   borderRadius: '12px',
 };
 
+export const settingsRowNewSx = {
+  ...settingsRowSx,
+  borderColor: theme.colors.primary,
+  backgroundColor: theme.colors.primaryLight,
+};
+
 // Row text column
 export const settingsRowTextSx = {
   display: 'flex',
@@ -351,19 +364,27 @@ export const newRibbonSx = {
   boxShadow: theme.colors.shadowSoft,
 };
 
-export const newBadgeSx = {
-  '& .MuiBadge-badge': {
-    backgroundColor: theme.colors.primary,
-    color: theme.colors.onPrimary,
-    fontSize: '8px',
-    fontWeight: 800,
-    letterSpacing: '0.5px',
-    height: '14px',
-    minWidth: 'auto',
-    padding: '0 4px',
-    borderRadius: '7px',
-    boxShadow: theme.colors.shadowSoft,
-  },
+const newPillSx = {
+  backgroundColor: theme.colors.primary,
+  color: theme.colors.onPrimary,
+  fontSize: '8px',
+  fontWeight: 800,
+  letterSpacing: '0.5px',
+  height: '14px',
+  minWidth: 'auto',
+  padding: '0 4px',
+  borderRadius: '7px',
+  boxShadow: theme.colors.shadowSoft,
+};
+
+export const newBadgeSx = { '& .MuiBadge-badge': newPillSx };
+
+export const newLabelSx = {
+  ...newPillSx,
+  display: 'inline-flex',
+  alignItems: 'center',
+  marginLeft: '6px',
+  verticalAlign: 'middle',
 };
 
 // Row hint and warning

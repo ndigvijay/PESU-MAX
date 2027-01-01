@@ -3,7 +3,7 @@ import { Box, Button, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { loadMorePyqs, selectPyqPage, showPyqPage } from "../../redux/pyqSlice.js";
 import theme from "../../Themes/theme.jsx";
-import { paginationButtonSx } from "./pyqStyles.js";
+import { SHORT_PANEL_QUERY, paginationButtonSx } from "./pyqStyles.js";
 
 const PyqPagination = () => {
   const dispatch = useDispatch();
@@ -48,7 +48,8 @@ const PyqPagination = () => {
         gridTemplateColumns: "1fr auto 1fr",
         alignItems: "center",
         gap: "8px",
-        padding: "12px 0 4px"
+        padding: "12px 0 4px",
+        [SHORT_PANEL_QUERY]: { padding: "6px 0 2px" }
       }}
     >
       <Button

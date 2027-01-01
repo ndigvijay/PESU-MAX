@@ -15,13 +15,13 @@ import DownloadIcon from '@mui/icons-material/Download';
 import { setSearch } from "../../redux/courseMaterialSlice.js";
 import { selectSelectedCount, setSemester } from "../../redux/courseMaterialSlice.js";
 import theme from "../../Themes/theme.jsx";
-import { searchInputSx, selectSx, downloadButtonSx } from "../../styles/styles.js";
+import { searchInputSx, selectSx, downloadButtonSx, tallPopupSx } from "../../styles/styles.js";
 
 const CourseMaterialFilters = ({ onDownloadClick }) => {
   const dispatch = useDispatch();
-  const [searchInput, setSearchInput] = useState("");
-  const { semester, semesters, downloading } = useSelector((state) => state.courseMaterial);
+  const { search, semester, semesters, downloading } = useSelector((state) => state.courseMaterial);
   const selectedCount = useSelector(selectSelectedCount);
+  const [searchInput, setSearchInput] = useState(search);
 
   const handleSearchChange = (event) => {
     setSearchInput(event.target.value);
@@ -48,7 +48,7 @@ const CourseMaterialFilters = ({ onDownloadClick }) => {
   };
 
   return (
-    <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+    <Box sx={{ display: 'flex', gap: '12px', alignItems: 'center', ...tallPopupSx({ flexWrap: 'wrap' }) }}>
       <TextField
         size="small"
         placeholder="Search subjects, units, or classes..."
@@ -78,9 +78,9 @@ const CourseMaterialFilters = ({ onDownloadClick }) => {
             </InputAdornment>
           ),
         }}
-        sx={searchInputSx}
+        sx={{ ...searchInputSx, ...tallPopupSx({ flexBasis: '100%' }) }}
       />
-      <FormControl size="small" sx={{ minWidth: 140 }}>
+      <FormControl size="small" sx={{ minWidth: 140, ...tallPopupSx({ flex: 1 }) }}>
         <Select
           value={semester}
           onChange={handleSemesterChange}

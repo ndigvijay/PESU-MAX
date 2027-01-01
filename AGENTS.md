@@ -33,7 +33,7 @@ Three kinds of script run on PESU Academy pages:
 
 ## UI and design system
 
-- Use React functional components and hooks. The application is injected as a floating launcher plus a right-hand MUI `Drawer`; navigation is Redux state (`sidebar.currentPage`), not URL routing.
+- Use React functional components and hooks. The application is injected as a floating launcher plus a right-hand MUI `Drawer`, or opens in the toolbar popup when the user chooses that in Settings; navigation is Redux state (`sidebar.currentPage`), not URL routing.
 - Use MUI components and icons for interface elements. Prefer MUI's `sx` prop for component-specific styling.
 - Reuse color tokens from `frontend/Themes/theme.jsx` and repeated MUI style objects from `frontend/styles/styles.js`. The project uses a plain theme-token object, not MUI `ThemeProvider` or `createTheme`.
 - Use token names by role (`primary`, `secondary`, `surface`, `text*`, `danger`, and so on), not by hue. In light mode they resolve to the established visual language: PESU orange for primary actions and dark blue for headings and secondary actions. In dark mode they follow the selected dark accent.
@@ -92,7 +92,7 @@ Take extra care in these areas, and call out any change to them when summarizing
 - A new page script needs its own Webpack entry. Declare early content scripts under `content_scripts` in the manifest, and page-context scripts under `web_accessible_resources`.
 - The extension targets Chrome 88. Babel transpiles syntax only, so use Web APIs available in that version or provide a fallback. The target is set in `manifest.json`, `babel.config.cjs`, and `webpack.config.cjs`; keep them in sync.
 - Static extension assets, including files in `public/content/`, must be copied through Webpack and declared in the manifest when Chrome requires it. Use `chrome.runtime.getURL()` for extension assets referenced from injected UI.
-- Popup and options are scaffolds; the primary experience is the injected content-script UI. Do not treat either scaffold as an alternate application shell without updating the manifest and build behavior deliberately.
+- The toolbar popup (`src/popup/`, `frontend/PopupApp.jsx`) is a second shell for the same UI. It shows `AppPanel`, which the sidebar also uses, when `toolbarPopupEnabled` is on; the page then hides its launcher and sidebar. The popup has no PESU Academy DOM and closes when it loses focus, so reach the page through `src/services/academyTab.js` and keep long-running work and its status in the background and `chrome.storage.local`. Options is still a scaffold.
 
 ## Conventions
 

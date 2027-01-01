@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot} from 'react-dom/client';
 import App from '../../frontend/App.jsx';
-import { initMenuReorder } from './menuReorder';
+import { initMenuReorder, listenForMenuReorderMessages } from './menuReorder';
 import { initMenuIcons } from './menuIcons';
 import { initSideMenuDock } from './sideMenuDock';
 import { initMaterialColumns } from './materialColumns';
@@ -22,6 +22,7 @@ initSideMenuState();
 initTheme();
 
 initMenuReorder();
+listenForMenuReorderMessages();
 initMenuIcons();
 initSideMenuDock();
 initMaterialColumns();

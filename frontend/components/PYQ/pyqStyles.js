@@ -1,6 +1,8 @@
 import theme from "../../Themes/theme.jsx";
 import { snackbarAlertSx } from "../../styles/styles.js";
 
+export const SHORT_PANEL_QUERY = "@media (max-height: 600px)";
+
 export const rowCardSx = {
   padding: "12px",
   borderRadius: "12px",

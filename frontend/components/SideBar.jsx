@@ -1,42 +1,19 @@
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Drawer, Box, IconButton, Typography, Divider } from '@mui/material';
-import { closeSidebar, openSidebar, setCurrentPage } from '../redux/sidebarSlice.js';
+import { Drawer } from '@mui/material';
+import { closeSidebar } from '../redux/sidebarSlice.js';
 import theme from '../Themes/theme.jsx';
-import PesuMaxMark from './PesuMaxMark.jsx';
-import ThemeModeButton from './ThemeModeButton.jsx';
-import Home from '../Pages/Home.jsx';
-import CourseMaterial from '../Pages/CourseMaterial.jsx';
-import KnowYourFaculty from '../Pages/KnowYourFaculty.jsx';
-import Attendance from '../Pages/Attendance.jsx';
-import GPACalculator from '../Pages/GPACalculator.jsx';
-import PYQ from '../Pages/PYQ.jsx';
-import Settings from '../Pages/Settings.jsx';
-import Appearance from '../Pages/Appearance.jsx';
-import Notifications from '../Pages/Notifications.jsx';
-import Changelog from '../Pages/Changelog.jsx';
-import SettingsIcon from '@mui/icons-material/Settings';
-import ResourceNotificationsButton from './Notifications/ResourceNotificationsButton.jsx';
-
-
+import AppPanel from './AppPanel.jsx';
 
 const Sidebar = () => {
-
     const dispatch = useDispatch();
     const isOpen = useSelector((state) => state.sidebar.isOpen);
-    const currentPage = useSelector((state) => state.sidebar.currentPage);
-    const HandleClose = () => {
-        dispatch(closeSidebar());
-    }
-    const HandleSettings = () => {
-        dispatch(openSidebar());
-        dispatch(setCurrentPage("settings"));
-    }
+
     return (
         <Drawer
             anchor="right"
             open={isOpen}
-            onClose={HandleClose}
+            onClose={() => dispatch(closeSidebar())}
             slotProps={{
                 backdrop: {
                     sx: { backgroundColor: 'transparent' }
@@ -52,79 +29,7 @@ const Sidebar = () => {
                 },
             }}
         >
-            <Box
-                sx={{
-                    paddingTop:"0px",
-                    paddingBottom:"5px",
-                    paddingLeft:"15px",
-                    paddingRight:"15px",
-                    height: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                }}
-            >
-                {/* Header */}
-                <Box
-                    sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginLeft: "-15px",
-                        marginRight: "-15px",
-                        padding: "8px 12px",
-                    }}
-                >
-                    <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <PesuMaxMark size={48} />
-                        <Typography sx={{ fontWeight: 'bold', color: theme.colors.secondary, fontSize: '18px' }}>
-                            PESU-MAX
-                        </Typography>
-                    </Box>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                        <ThemeModeButton />
-                        <ResourceNotificationsButton />
-                        <IconButton onClick={HandleSettings} aria-label="Open settings" size="large" sx={{ color: theme.colors.secondary }}>
-                            <SettingsIcon fontSize="large" />
-                        </IconButton>
-                    </Box>
-                </Box>
-                <Divider
-                    sx={{
-                        marginLeft: "-15px",
-                        marginRight: "-15px",
-                        borderColor: theme.colors.secondary,
-                        borderWidth: "1.5px",
-                    }}
-                />
-                {/* content */}
-                <Box
-                    sx={{
-                        flex: 1,
-                        minHeight: 0,
-                        minWidth: 0,
-                        overflow: "hidden",
-                        display: "flex",
-                        "& > *": {
-                            flex: 1,
-                            minWidth: 0,
-                            width: "100%",
-                        },
-                    }}
-                >
-                    {currentPage === "home" && <Home />}
-                    {currentPage === "courseMaterial" && <CourseMaterial />}
-                    {currentPage === "knowYourFaculty" && <KnowYourFaculty />}
-                    {currentPage === "attendance" && <Attendance />}
-                    {currentPage === "gpaCalculator" && <GPACalculator />}
-                    {currentPage === "pyq" && <PYQ />}
-                    {currentPage === "settings" && <Settings />}
-                    {currentPage === "appearance" && <Appearance />}
-                    {currentPage === "notifications" && <Notifications />}
-                    {currentPage === "changelog" && <Changelog />}
-                </Box>
-
-
-            </Box>
+            <AppPanel />
         </Drawer>
     );
 }

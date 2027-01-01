@@ -2,10 +2,12 @@ import { createBulkDownloadZip, downloadNotificationFiles } from './downloadHelp
 import { blobToDataUrl } from './blobEncoding.js';
 import { CONTENT_TYPE_IDS } from './pesuAPI.js';
 import { DEFAULT_MERGE_MODE } from './mergeModes.js';
+import { trackDownload } from './downloadStatus.js';
+import { MATERIAL_DOWNLOAD_STATUS_KEY } from '../utils/storageKeys.js';
 
 const DEFAULT_CONTENT_TYPES = [CONTENT_TYPE_IDS.slides];
 
-export async function handleBulkDownload(selectedItems, contentTypes, mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE, sender, sendResponse) {
+export async function handleBulkDownload(selectedItems, contentTypes, mergeOptions = {}, mergeSlides = false, mergeMode = DEFAULT_MERGE_MODE, trackStatus, sender, sendResponse) {
   if (!selectedItems || selectedItems.length === 0) {
     sendResponse({ error: "No items selected" });
     return;
@@ -15,9 +17,15 @@ export async function handleBulkDownload(selectedItems, contentTypes, mergeOptio
     ? contentTypes 
     : DEFAULT_CONTENT_TYPES;
 
-  // Track download progress
+  const tracker = trackStatus ? await trackDownload(MATERIAL_DOWNLOAD_STATUS_KEY) : null;
+  tracker?.update({
+    current: 0,
+    total: selectedItems.length * typesToDownload.length,
+    currentItem: "Starting...",
+    status: "downloading"
+  });
   let port = null;
-  if (sender.tab?.id) {
+  if (!tracker && sender.tab?.id) {
     try {
       port = chrome.tabs.connect(sender.tab.id, { name: "downloadProgress" });
     } catch (e) {
@@ -26,6 +34,7 @@ export async function handleBulkDownload(selectedItems, contentTypes, mergeOptio
   }
 
   const progressCallback = (progress) => {
+    tracker?.update(progress);
     if (port) {
       try {
         port.postMessage(progress);
@@ -35,60 +44,42 @@ export async function handleBulkDownload(selectedItems, contentTypes, mergeOptio
     }
   };
 
+  let response;
+  let stats;
   try {
     const result = await createBulkDownloadZip(selectedItems, progressCallback, typesToDownload, {
       mergeOptions,
       mergeSlides,
       mergeMode
     });
-    
-    const dataUrl = await blobToDataUrl(result.blob, 'application/zip');
+    stats = result.stats;
 
-    chrome.downloads.download({
-      url: dataUrl,
-      filename: `PESU_Materials_${Date.now()}.zip`,
-      saveAs: true
-    }, (downloadId) => {
-      if (chrome.runtime.lastError) {
-        console.error("Download error:", chrome.runtime.lastError);
-        sendResponse({ 
-          error: chrome.runtime.lastError.message,
-          stats: result.stats 
-        });
-      } else {
-        sendResponse({
-          success: true,
-          downloadId: downloadId,
-          stats: result.stats
-        });
-      }
-      
-      if (port) {
-        try {
-          port.disconnect();
-        } catch (e) {}
-      }
-    });
+    const dataUrl = await blobToDataUrl(result.blob, 'application/zip');
+    const downloadId = await triggerChromeDownload(dataUrl, `PESU_Materials_${Date.now()}.zip`, true);
+    response = { success: true, downloadId, stats };
   } catch (error) {
     console.error("Bulk download error:", error);
-    sendResponse({ error: error.message });
-    
-    if (port) {
-      try {
-        port.disconnect();
-      } catch (e) {}
-    }
+    response = { success: false, error: error.message, stats };
+  }
+
+  await tracker?.finish(response);
+  sendResponse(response);
+
+  if (port) {
+    try {
+      port.disconnect();
+    } catch (e) {}
   }
 }
 
 
-function triggerChromeDownload(url, filename) {
+function triggerChromeDownload(url, filename, saveAs = false) {
   return new Promise((resolve, reject) => {
     chrome.downloads.download(
       {
         url,
         filename,
-        saveAs: false
+        saveAs
       },
       (downloadId) => {
         if (chrome.runtime.lastError) {

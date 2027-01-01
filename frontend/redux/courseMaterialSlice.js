@@ -6,6 +6,7 @@ import {
   downloadMaterials as downloadMaterialsApi
 } from "../../src/services/courseMaterialService.js";
 import { DEFAULT_MERGE_SELECTION, MERGEABLE_CONTENT_TYPE_OPTIONS } from "../constants/constants.js";
+import { DOWNLOAD_RUNNING } from "../../src/helpers/downloadStatus.js";
 import { DEFAULT_MERGE_MODE, MERGE_MODES, normalizeMergeMode } from "../../src/helpers/mergeModes.js";
 
 
@@ -119,6 +120,7 @@ const initialState = {
   // Filters & Pagination
   search: "",
   semester: "all",
+  semesterChosen: false,
   page: 0,
   rowsPerPage: 10,
   
@@ -147,6 +149,7 @@ const courseMaterialSlice = createSlice({
     },
     setSemester: (state, action) => {
       state.semester = action.payload;
+      state.semesterChosen = true;
       state.page = 0;
     },
     setPage: (state, action) => {
@@ -157,6 +160,10 @@ const courseMaterialSlice = createSlice({
       state.page = 0;
     },
     
+    restoreMaterialSession: (state, action) => {
+      Object.assign(state, action.payload);
+    },
+
     // Background fetch status
     setBackgroundFetchStatus: (state, action) => {
       state.isFetchingInBackground = action.payload;
@@ -245,6 +252,13 @@ const courseMaterialSlice = createSlice({
       state.downloadProgress = action.payload;
     },
     
+    syncMaterialDownload: (state, action) => {
+      const { state: status, progress, result } = action.payload;
+      state.downloading = status === DOWNLOAD_RUNNING;
+      if (progress) state.downloadProgress = progress;
+      state.downloadResult = result || null;
+    },
+
     clearDownloadResult: (state) => {
       state.downloadResult = null;
     },
@@ -263,6 +277,9 @@ const courseMaterialSlice = createSlice({
       .addCase(fetchPesuData.fulfilled, (state, action) => {
         state.loading = false;
         state.pesuData = action.payload;
+        if (state.page > 0 && state.page >= (action.payload?.pagination?.totalPages || 0)) {
+          state.page = 0;
+        }
       })
       .addCase(fetchPesuData.rejected, (state, action) => {
         state.loading = false;
@@ -273,7 +290,12 @@ const courseMaterialSlice = createSlice({
       .addCase(fetchSemesters.fulfilled, (state, action) => {
         state.semesters = action.payload;
 
-        if (state.semester === "all") {
+        const chosenExists = action.payload.some(
+          (semester) => String(semester.value) === String(state.semester)
+        );
+
+        if (!state.semesterChosen || !chosenExists) {
+          state.semesterChosen = false;
           const latestSemester = action.payload.reduce((latest, semester) => {
             const semesterNumber = Number(semester.value);
 
@@ -286,9 +308,7 @@ const courseMaterialSlice = createSlice({
               : latest;
           }, null);
 
-          if (latestSemester) {
-            state.semester = latestSemester.value;
-          }
+          state.semester = latestSemester?.value || "all";
         }
       })
       
@@ -336,12 +356,14 @@ export const {
   setSemester,
   setPage,
   setRowsPerPage,
+  restoreMaterialSession,
   setBackgroundFetchStatus,
   selectSubject,
   selectUnit,
   selectClass,
   clearAllSelections,
   setDownloadProgress,
+  syncMaterialDownload,
   clearDownloadResult,
   resetError
 } = courseMaterialSlice.actions;

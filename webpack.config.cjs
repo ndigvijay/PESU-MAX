@@ -171,6 +171,10 @@ module.exports = (env, argv) => {
             to: 'content/materialTable.css'
           },
           {
+            from: 'public/popup/popup.css',
+            to: 'popup/popup.css'
+          },
+          {
             from: 'public/icons/pesu-logo-dark.png',
             to: 'icons/pesu-logo-dark.png'
           },

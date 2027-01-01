@@ -62,7 +62,7 @@ Data is collected from:
 
 All data stays on the user's device. PESU-MAX does not operate its own server or external database for user data.
 
-- **Extension storage (`chrome.storage.local`)**: cached profile and academic data, the course material index and notifications, preferences, operational status, cached library form tokens and PYQ search results, and, only when "Keep me signed in" is on, the saved PESU Academy username and password.
+- **Extension storage (`chrome.storage.local`)**: cached profile and academic data, the course material index and notifications, preferences, the last page, search and selections used in the toolbar popup, operational status, cached library form tokens and PYQ search results, and, only when "Keep me signed in" is on, the saved PESU Academy username and password.
 - **PESU Academy page storage**: so that the chosen appearance applies before the page finishes loading, some preferences (theme, top bar, and side menu settings) are also kept in PESU Academy's own site storage under keys beginning with `pesuMax`. The "Keep me signed in" feature also keeps a per-tab retry counter there.
 - **Browser tab history**: Back-navigation metadata is kept in the tab's own browser history state. It does not include credentials, cookies, CSRF tokens, request bodies, or page content.
 
