@@ -1,5 +1,14 @@
 [
   {
+    "version": "5.0.2",
+    "date": "Jan 1, 2027",
+    "feats": [
+      "Open PESU MAX from the browser toolbar icon instead of the sidebar, turned on in settings",
+      "Redesigned PESU Academy login page that follows your theme and dark mode"
+    ],
+    "fixes": []
+  },
+  {
     "version": "5.0.0",
     "date": "Nov 7, 2026",
     "feats": [
