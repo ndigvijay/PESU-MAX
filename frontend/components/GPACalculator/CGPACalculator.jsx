@@ -17,6 +17,7 @@ import {
 } from "../../redux/gpaSlice.js";
 import theme from "../../Themes/theme.jsx";
 import { primaryButtonSx } from "../../styles/styles.js";
+import { computeCgpa, formatGpa, semesterWeight } from "../../../src/helpers/gpaMath.js";
 
 const CGPACalculator = () => {
   const dispatch = useDispatch();
@@ -73,31 +74,12 @@ const CGPACalculator = () => {
     const apiSemesters = gpaData.filter((s) => s.credits > 0);
 
     const allSemesters = [...apiSemesters, ...validManualSems];
-
-    if (allSemesters.length === 0) {
-      return {
-        projectedCgpa: null,
-        totalCredits: 0,
-        isValid: false,
-        semesterErrors: errors,
-      };
-    }
-
-    const totalCreds = allSemesters.reduce(
-      (sum, s) => sum + parseFloat(s.credits),
-      0
-    );
-    const weightedSum = allSemesters.reduce(
-      (sum, s) => sum + parseFloat(s.credits) * parseFloat(s.sgpa),
-      0
-    );
-    const calculatedCgpa =
-      totalCreds > 0 ? (weightedSum / totalCreds).toFixed(2) : null;
+    const result = computeCgpa(allSemesters);
 
     return {
-      projectedCgpa: calculatedCgpa,
-      totalCredits: totalCreds,
-      isValid: valid,
+      projectedCgpa: result.cgpa === null ? null : formatGpa(result.cgpa),
+      totalCredits: result.credits,
+      isValid: valid && result.cgpa !== null,
       semesterErrors: errors,
     };
   }, [gpaData, manualSemesters]);
@@ -153,7 +135,7 @@ const CGPACalculator = () => {
               lineHeight: 1.2,
             }}
           >
-            {currentCgpa.toFixed(2)}
+            {formatGpa(currentCgpa)}
           </Typography>
         </Box>
       )}
@@ -259,7 +241,7 @@ const CGPACalculator = () => {
                   color: theme.colors.secondary,
                 }}
               >
-                {sem.credits}
+                {semesterWeight(sem)}
               </Typography>
               <Typography
                 sx={{
@@ -267,7 +249,7 @@ const CGPACalculator = () => {
                   color: theme.colors.secondary,
                 }}
               >
-                {sem.sgpa ? sem.sgpa.toFixed(2) : '0'}
+                {formatGpa(sem.sgpa || 0)}
               </Typography>
               <Box
                 sx={{

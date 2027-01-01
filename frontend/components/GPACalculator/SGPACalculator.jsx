@@ -13,11 +13,13 @@ import {
   addCourse,
   updateCourse,
   removeCourse,
-  GRADE_VALUES,
 } from "../../redux/gpaSlice.js";
 import GradeSelect from "./GradeSelect.jsx";
 import theme from "../../Themes/theme.jsx";
 import { primaryButtonSx } from "../../styles/styles.js";
+import { computeSgpa, formatGpa } from "../../../src/helpers/gpaMath.js";
+
+const isBlankCourse = (course) => course.credits === '' && !course.grade;
 
 const SGPACalculator = () => {
   const dispatch = useDispatch();
@@ -25,13 +27,15 @@ const SGPACalculator = () => {
 
   const validateCourse = (course) => {
     const errors = {};
+    // An untouched row is simply ignored rather than flagged.
+    if (isBlankCourse(course)) return errors;
 
     if (course.credits === '') {
       errors.credits = 'Required';
     } else {
       const credits = parseFloat(course.credits);
-      if (isNaN(credits) || credits < 1) {
-        errors.credits = 'Min 1';
+      if (isNaN(credits) || credits <= 0) {
+        errors.credits = 'More than 0';
       } else if (credits > 12) {
         errors.credits = 'Max 12';
       }
@@ -47,7 +51,7 @@ const SGPACalculator = () => {
   const { sgpa, totalCredits, isValid, courseErrors } = useMemo(() => {
     const errors = {};
     let valid = true;
-    let validCourses = [];
+    const validCourses = [];
 
     courses.forEach((course) => {
       const courseError = validateCourse(course);
@@ -55,28 +59,19 @@ const SGPACalculator = () => {
 
       if (Object.keys(courseError).length > 0) {
         valid = false;
-      } else {
+      } else if (!isBlankCourse(course)) {
         validCourses.push(course);
       }
     });
 
-    if (!valid || validCourses.length === 0) {
+    const result = computeSgpa(validCourses);
+    if (!valid || result.sgpa === null) {
       return { sgpa: null, totalCredits: 0, isValid: false, courseErrors: errors };
     }
 
-    const totalCreds = validCourses.reduce(
-      (sum, c) => sum + parseFloat(c.credits),
-      0
-    );
-    const weightedSum = validCourses.reduce(
-      (sum, c) => sum + parseFloat(c.credits) * GRADE_VALUES[c.grade],
-      0
-    );
-    const calculatedSgpa = totalCreds > 0 ? (weightedSum / totalCreds).toFixed(2) : null;
-
     return {
-      sgpa: calculatedSgpa,
-      totalCredits: totalCreds,
+      sgpa: formatGpa(result.sgpa),
+      totalCredits: result.credits,
       isValid: true,
       courseErrors: errors,
     };

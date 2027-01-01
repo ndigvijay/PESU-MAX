@@ -2,15 +2,9 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { getGpaData as getGpaDataApi } from "../../src/services/gpaService.js";
 import theme from "../Themes/theme.jsx";
 
-export const GRADE_VALUES = {
-  S: 10,
-  A: 9,
-  B: 8,
-  C: 7,
-  D: 6,
-  E: 5,
-  F: 0
-};
+import { GRADE_POINTS } from "../../src/helpers/gpaMath.js";
+
+export const GRADE_VALUES = GRADE_POINTS;
 
 export const GRADE_COLORS = {
   S: theme.grade.S,
