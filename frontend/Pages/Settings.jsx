@@ -63,6 +63,7 @@ const Settings = () => {
           <SettingsToggleRow
             storageKey={TOOLBAR_POPUP_KEY}
             title="Open from toolbar icon"
+            isNew
             description="Hides the sidebar and opens PESU-MAX from its icon in the browser toolbar instead."
           />
 

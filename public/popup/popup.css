@@ -10,7 +10,7 @@ html {
 }
 
 body {
-  width: 400px;
+  width: 520px;
   margin: 0;
   overflow: hidden;
   background-color: var(--pesu-max-ui-surface);
@@ -30,6 +30,14 @@ body .MuiDialog-container > .MuiDialog-paper {
   width: calc(100% - 24px);
   max-height: calc(100% - 24px);
   margin: 12px;
+}
+
+@media (min-height: 760px) {
+  body .MuiDialog-container > .MuiDialog-paper,
+  .MuiMenu-list,
+  .MuiTooltip-tooltip {
+    zoom: 1.2;
+  }
 }
 
 body::-webkit-scrollbar {

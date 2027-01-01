@@ -2,7 +2,7 @@ import React from "react";
 import { Box, Button, Checkbox, Paper, Typography } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
 import theme from "../../Themes/theme.jsx";
-import { checkboxSx, rowCardSx } from "./pyqStyles.js";
+import { SHORT_PANEL_QUERY, checkboxSx, rowCardSx } from "./pyqStyles.js";
 
 const PyqBulkActionBar = ({
   selectedCount,
@@ -19,7 +19,8 @@ const PyqBulkActionBar = ({
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
-      gap: "12px"
+      gap: "12px",
+      [SHORT_PANEL_QUERY]: { padding: "2px 12px" }
     }}
   >
     <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>

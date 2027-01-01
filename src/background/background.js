@@ -1,4 +1,5 @@
 import { handleAcademySession } from "./academySession.js";
+import { initNewFeatureBadge } from "./newFeatureBadge.js";
 import { load } from "../utils/storage.js";
 import { getPESUDataPagination, getAllPESUDataNested } from "../helpers/getStorageData.js";
 import { handleBulkDownload, handleNotificationDownload } from "../helpers/downloadController.js";
@@ -212,6 +213,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 settleInterruptedDownloads();
+initNewFeatureBadge();
 
 // Initialize data sync with alarms
 initializeDataSync();

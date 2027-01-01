@@ -4,6 +4,8 @@ import { Box, Divider, IconButton, Typography } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { setCurrentPage } from '../redux/sidebarSlice.js';
 import theme from '../Themes/theme.jsx';
+import { popupPageZoomSx, tallPopupSx } from '../styles/styles.js';
+import NewBadge from './NewBadge.jsx';
 import PesuMaxMark from './PesuMaxMark.jsx';
 import ThemeModeButton from './ThemeModeButton.jsx';
 import ResourceNotificationsButton from './Notifications/ResourceNotificationsButton.jsx';
@@ -31,9 +33,22 @@ const PAGES = {
     changelog: Changelog,
 };
 
+const compactHeaderSx = tallPopupSx({
+    padding: "12px 16px",
+    "& .pesu-max-header-brand": { gap: "12px" },
+    "& .pesu-max-header-brand > svg": { width: "52px", height: "52px" },
+    "& .pesu-max-header-title": { fontSize: "22px" },
+});
+
 const compactActionsSx = {
     "& .MuiIconButton-root": { padding: "6px" },
     "& .MuiSvgIcon-root": { fontSize: "24px" },
+    ...tallPopupSx({
+        gap: "8px",
+        "& .MuiIconButton-root": { padding: "8px" },
+        "& .MuiSvgIcon-root": { fontSize: "32px" },
+        "& .MuiBadge-badge": { fontSize: "10px", height: "16px" },
+    }),
 };
 
 const AppPanel = ({ compact = false }) => {
@@ -54,18 +69,18 @@ const AppPanel = ({ compact = false }) => {
             }}
         >
             <Box
-                sx={{
+                sx={[{
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
                     marginLeft: "-15px",
                     marginRight: "-15px",
                     padding: compact ? "4px 12px" : "8px 12px",
-                }}
+                }, compact && compactHeaderSx]}
             >
-                <Box sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <Box className="pesu-max-header-brand" sx={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <PesuMaxMark size={compact ? 36 : 48} />
-                    <Typography sx={{ fontWeight: 'bold', color: theme.colors.secondary, fontSize: compact ? '16px' : '18px' }}>
+                    <Typography className="pesu-max-header-title" sx={{ fontWeight: 'bold', color: theme.colors.secondary, fontSize: compact ? '16px' : '18px' }}>
                         PESU-MAX
                     </Typography>
                 </Box>
@@ -78,7 +93,9 @@ const AppPanel = ({ compact = false }) => {
                         size="large"
                         sx={{ color: theme.colors.secondary }}
                     >
-                        <SettingsIcon fontSize="large" />
+                        <NewBadge>
+                            <SettingsIcon fontSize="large" />
+                        </NewBadge>
                     </IconButton>
                 </Box>
             </Box>
@@ -91,7 +108,7 @@ const AppPanel = ({ compact = false }) => {
                 }}
             />
             <Box
-                sx={{
+                sx={[{
                     flex: 1,
                     minHeight: 0,
                     minWidth: 0,
@@ -102,7 +119,7 @@ const AppPanel = ({ compact = false }) => {
                         minWidth: 0,
                         width: "100%",
                     },
-                }}
+                }, Page !== Home && popupPageZoomSx]}
             >
                 <Page />
             </Box>

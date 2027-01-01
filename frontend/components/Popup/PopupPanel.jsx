@@ -67,7 +67,7 @@ const PopupPanel = () => {
   };
 
   return (
-    <Box sx={{ height: "600px" }}>
+    <Box sx={{ height: "840px" }}>
       <Box sx={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column" }}>
         {(sessionExpired.value === true || reloadError) && (
           <Alert

@@ -21,7 +21,7 @@ import PyqLoading from "./PyqLoading.jsx";
 import PyqPagination from "./PyqPagination.jsx";
 import PyqResultCard from "./PyqResultCard.jsx";
 import PyqSearchBar from "./PyqSearchBar.jsx";
-import { emptyStateSx, errorAlertSx, rowCardSx, stepHintSx } from "./pyqStyles.js";
+import { SHORT_PANEL_QUERY, emptyStateSx, errorAlertSx, rowCardSx, stepHintSx } from "./pyqStyles.js";
 
 const TIP_TEXT = "Tip: choose a year to narrow the results.";
 const tipSx = {
@@ -29,7 +29,8 @@ const tipSx = {
   color: theme.colors.primary,
   textAlign: "center",
   paddingTop: "4px",
-  paddingBottom: "12px"
+  paddingBottom: "12px",
+  [SHORT_PANEL_QUERY]: { paddingTop: "2px", paddingBottom: "2px" }
 };
 
 const alternateSearchButtonSx = {
@@ -160,10 +161,10 @@ const ResultsStep = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <Typography sx={stepHintSx}>Search and download PYQs</Typography>
+      <Typography sx={{ ...stepHintSx, [SHORT_PANEL_QUERY]: { display: "none" } }}>Search and download PYQs</Typography>
 
       {selectedCourse && (
-        <Paper elevation={0} sx={rowCardSx}>
+        <Paper elevation={0} sx={{ ...rowCardSx, [SHORT_PANEL_QUERY]: { padding: "6px 12px" } }}>
           <PyqCourseLabel course={selectedCourse} />
         </Paper>
       )}
