@@ -1,5 +1,16 @@
 [
   {
+    "version": "5.0.3",
+    "date": "Jan 1, 2027",
+    "feats": [
+      "Course Materials shows how many courses, units and classes are selected",
+      "Selected course materials are cleared once a download starts",
+      "Word and PowerPoint files convert to PDF more reliably in merged downloads by spreading them across iLovePDF servers",
+      "Redesigned PYQ results with papers grouped by year, short titles, details on demand and a download bar for selected papers"
+    ],
+    "fixes": []
+  },
+  {
     "version": "5.0.2",
     "date": "Jan 1, 2027",
     "feats": [
