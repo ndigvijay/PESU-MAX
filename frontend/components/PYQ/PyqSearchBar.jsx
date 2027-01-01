@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Button, FormControl, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { Box, FormControl, IconButton, InputAdornment, MenuItem, Select, TextField, Typography } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -11,7 +11,7 @@ import {
 import theme from "../../Themes/theme.jsx";
 import { selectSx } from "../../styles/styles.js";
 import { subjectNameForCourseQuery } from "../../../src/helpers/libraryPaperLinks.js";
-import { PYQ_YEAR_OPTIONS } from "./pyqStyles.js";
+import { PYQ_YEAR_OPTIONS, rowIconButtonSx } from "./pyqStyles.js";
 
 const CONTROL_HEIGHT = "40px";
 
@@ -26,16 +26,6 @@ const pendingFieldSx = {
     "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: theme.colors.secondary },
     "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: theme.colors.secondary }
   }
-};
-
-const searchButtonSx = {
-  minWidth: "46px",
-  height: CONTROL_HEIGHT,
-  borderRadius: "8px",
-  boxShadow: "none",
-  backgroundColor: theme.colors.primary,
-  color: theme.colors.onPrimary,
-  "&:hover": { backgroundColor: theme.colors.primaryHover, boxShadow: "none" }
 };
 
 const PyqSearchBar = () => {
@@ -83,6 +73,22 @@ const PyqSearchBar = () => {
           value={searchQuery}
           onChange={(event) => dispatch(setSearchQuery(event.target.value))}
           onKeyDown={handleSearchKey}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton
+                  size="small"
+                  edge="end"
+                  aria-label="Search PYQs"
+                  onClick={handleSearch}
+                  disabled={searchLoading || !searchQuery.trim()}
+                  sx={rowIconButtonSx}
+                >
+                  <SearchIcon fontSize="small" />
+                </IconButton>
+              </InputAdornment>
+            )
+          }}
           sx={[searchFieldSx, hasPendingSearch && pendingFieldSx]}
         />
         <FormControl
@@ -103,15 +109,6 @@ const PyqSearchBar = () => {
             ))}
           </Select>
         </FormControl>
-        <Button
-          variant="contained"
-          aria-label="Search PYQs"
-          onClick={handleSearch}
-          disabled={searchLoading || !searchQuery.trim()}
-          sx={searchButtonSx}
-        >
-          <SearchIcon fontSize="small" />
-        </Button>
       </Box>
 
       {hasPendingSearch && (

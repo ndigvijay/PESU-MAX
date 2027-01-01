@@ -211,6 +211,7 @@ const pyqSlice = createSlice({
       state.selectedYear = action.payload;
       if (canFilterYearLocally(state)) {
         state.currentPage = 1;
+        state.selectedPyqs = {};
       }
       state.searchError = null;
       state.loadMoreError = null;
@@ -374,6 +375,7 @@ const pyqSlice = createSlice({
       })
       .addCase(downloadSelectedPyqsZip.pending, (state) => {
         state.bulkDownloading = true;
+        state.selectedPyqs = {};
         state.bulkDownloadResult = null;
         state.bulkDownloadError = null;
       })

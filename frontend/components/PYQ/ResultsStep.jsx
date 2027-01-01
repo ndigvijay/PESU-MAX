@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo } from "react";
-import { Alert, Box, Button, Paper, Typography } from "@mui/material";
+import { Alert, Box, Button, Checkbox, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  clearPyqSelection,
   downloadPyq,
   downloadSelectedPyqsZip,
   openPyq,
@@ -14,34 +15,16 @@ import {
   togglePyqSelection
 } from "../../redux/pyqSlice.js";
 import theme from "../../Themes/theme.jsx";
+import { checkboxSx } from "../../styles/styles.js";
 import { subjectNameForCourseQuery } from "../../../src/helpers/libraryPaperLinks.js";
 import PyqBulkActionBar from "./PyqBulkActionBar.jsx";
-import PyqCourseLabel from "./PyqCourseLabel.jsx";
 import PyqLoading from "./PyqLoading.jsx";
 import PyqPagination from "./PyqPagination.jsx";
-import PyqResultCard from "./PyqResultCard.jsx";
+import PyqResultRow from "./PyqResultRow.jsx";
 import PyqSearchBar from "./PyqSearchBar.jsx";
-import { SHORT_PANEL_QUERY, emptyStateSx, errorAlertSx, rowCardSx, stepHintSx } from "./pyqStyles.js";
+import { emptyStateSx, errorAlertSx, textButtonSx } from "./pyqStyles.js";
 
-const TIP_TEXT = "Tip: choose a year to narrow the results.";
-const tipSx = {
-  fontSize: "11px",
-  color: theme.colors.primary,
-  textAlign: "center",
-  paddingTop: "4px",
-  paddingBottom: "12px",
-  [SHORT_PANEL_QUERY]: { paddingTop: "2px", paddingBottom: "2px" }
-};
-
-const alternateSearchButtonSx = {
-  flexShrink: 0,
-  minWidth: 0,
-  padding: "0 4px",
-  fontSize: "11px",
-  fontWeight: 600,
-  textTransform: "none",
-  color: theme.colors.secondary
-};
+const summarySx = { fontSize: "12px", color: theme.colors.textMuted };
 
 const ResultsStep = () => {
   const dispatch = useDispatch();
@@ -49,7 +32,6 @@ const ResultsStep = () => {
     selectedCourse,
     selectedPyqs,
     searchQuery,
-    loadedResults,
     totalResults,
     resultsComplete,
     lastQuery,
@@ -65,7 +47,7 @@ const ResultsStep = () => {
     bulkDownloadError
   } = useSelector((state) => state.pyq);
   const visibleResults = useSelector(selectVisiblePyqs);
-  const { results: pageResults } = useSelector(selectPyqPage);
+  const { page, results: pageResults } = useSelector(selectPyqPage);
   const canFilterYearLocally = useSelector(selectCanFilterYearLocally);
 
   useEffect(() => {
@@ -107,12 +89,21 @@ const ResultsStep = () => {
   const allSelectableSelected =
     selectableResults.length > 0 && selectedCount === selectableResults.length;
 
+  const resultsByYear = useMemo(() => {
+    const groups = new Map();
+    pageResults.forEach((item) => {
+      const year = item.year || "Year not listed";
+      groups.set(year, [...(groups.get(year) || []), item]);
+    });
+    return [...groups];
+  }, [pageResults]);
+
   const busy = searchLoading || bulkDownloading;
+  const paperCount = `${visibleResults.length} paper${visibleResults.length === 1 ? "" : "s"}`;
+  const selectAllLabel = resultsComplete
+    ? `Select all · ${paperCount}`
+    : `Select all ${selectableResults.length} loaded · ${totalResults} found`;
   const shownYear = canFilterYearLocally ? selectedYear : lastSearchYear;
-  const yearSuffix = shownYear ? ` in ${shownYear}` : "";
-  const resultSummary = resultsComplete
-    ? `${visibleResults.length} result${visibleResults.length === 1 ? "" : "s"} for "${lastQuery}"${yearSuffix}`
-    : `${loadedResults.length} of ${totalResults} results for "${lastQuery}"${yearSuffix}`;
 
   const handleDownload = (item) => {
     dispatch(downloadPyq(item));
@@ -124,7 +115,7 @@ const ResultsStep = () => {
 
   const handleToggleSelectAll = () => {
     if (allSelectableSelected) {
-      dispatch(setSelectedPyqs({}));
+      dispatch(clearPyqSelection());
       return;
     }
 
@@ -161,74 +152,86 @@ const ResultsStep = () => {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <Typography sx={{ ...stepHintSx, [SHORT_PANEL_QUERY]: { display: "none" } }}>Search and download PYQs</Typography>
-
-      {selectedCourse && (
-        <Paper elevation={0} sx={{ ...rowCardSx, [SHORT_PANEL_QUERY]: { padding: "6px 12px" } }}>
-          <PyqCourseLabel course={selectedCourse} />
-        </Paper>
-      )}
-
       <PyqSearchBar />
 
       {searchError && <Alert severity="error" sx={errorAlertSx}>{searchError}</Alert>}
       {downloadError && <Alert severity="error" sx={errorAlertSx}>{downloadError}</Alert>}
       {bulkDownloadError && <Alert severity="error" sx={errorAlertSx}>{bulkDownloadError}</Alert>}
 
-      {busy && <PyqLoading compact />}
+      {searchLoading && <PyqLoading compact />}
 
-      {!busy && (
+      {!searchLoading && (
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             gap: "8px",
-            marginBottom: "8px"
+            flexShrink: 0,
+            minHeight: "36px",
+            borderTop: `1px solid ${theme.colors.line}`,
+            borderBottom: `1px solid ${theme.colors.line}`
           }}
         >
-          <Typography sx={{ fontSize: "12px", color: theme.colors.textMuted }}>
-            {lastQuery ? resultSummary : "Search a course code or custom title to view PYQs"}
-          </Typography>
+          {pageResults.length > 0 ? (
+            <Box
+              component="label"
+              sx={{ display: "flex", alignItems: "center", gap: "10px", margin: 0, paddingLeft: "8px", cursor: "pointer" }}
+            >
+              <Checkbox
+                size="small"
+                checked={allSelectableSelected}
+                indeterminate={selectedCount > 0 && !allSelectableSelected}
+                disabled={busy || selectableResults.length === 0}
+                onChange={handleToggleSelectAll}
+                sx={checkboxSx}
+              />
+              <Typography sx={summarySx}>{selectAllLabel}</Typography>
+            </Box>
+          ) : (
+            <Typography sx={summarySx}>
+              {lastQuery ? paperCount : "Search a course code or custom title to view PYQs"}
+            </Typography>
+          )}
           {alternateSearch && (
-            <Button size="small" onClick={handleAlternateSearch} sx={alternateSearchButtonSx}>
+            <Button size="small" onClick={handleAlternateSearch} disabled={busy} sx={textButtonSx}>
               {alternateSearch.label}
             </Button>
           )}
         </Box>
       )}
 
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", paddingBottom: "8px" }}>
-        {!busy && pageResults.length > 0 && (
-          <PyqBulkActionBar
-            selectedCount={selectedCount}
-            allSelected={allSelectableSelected}
-            bulkDownloading={bulkDownloading}
-            disabled={busy}
-            onToggleSelectAll={handleToggleSelectAll}
-            onDownload={handleBulkDownload}
-          />
-        )}
-
-        {pageResults.map((item) => (
-          <PyqResultCard
-            key={item.id}
-            item={item}
-            selected={Boolean(selectedPyqs[item.id])}
-            downloading={downloadingItemId === item.id}
-            opening={openingItemId === item.id}
-            busy={busy}
-            onToggleSelection={(itemId) => dispatch(togglePyqSelection(itemId))}
-            onOpen={handleOpen}
-            onDownload={handleDownload}
-          />
+      <Box key={page} sx={{ flex: 1, minHeight: 0, overflowY: "auto", paddingBottom: "8px" }}>
+        {resultsByYear.map(([year, items]) => (
+          <Box key={year}>
+            <Typography
+              sx={{ fontSize: "12px", fontWeight: 700, color: theme.colors.textMuted, padding: "8px 8px 6px" }}
+            >
+              {year}
+            </Typography>
+            {items.map((item) => (
+              <PyqResultRow
+                key={item.id}
+                item={item}
+                courseName={selectedCourse?.subjectName}
+                selected={Boolean(selectedPyqs[item.id])}
+                downloading={downloadingItemId === item.id}
+                opening={openingItemId === item.id}
+                busy={busy}
+                onToggleSelection={(itemId) => dispatch(togglePyqSelection(itemId))}
+                onOpen={handleOpen}
+                onDownload={handleDownload}
+              />
+            ))}
+          </Box>
         ))}
 
         {!searchLoading && lastQuery && pageResults.length === 0 && !searchError && (
-          <>
-            <Typography sx={emptyStateSx}>No PYQs found for this search.</Typography>
-            <Typography sx={tipSx}>{TIP_TEXT}</Typography>
-          </>
+          <Typography sx={emptyStateSx}>
+            {shownYear
+              ? `No PYQs found for ${shownYear}. Try another year.`
+              : "No PYQs found for this search."}
+          </Typography>
         )}
 
         {loadMoreError && (
@@ -240,7 +243,15 @@ const ResultsStep = () => {
 
       {pageResults.length > 0 && <PyqPagination />}
 
-      <Typography sx={tipSx}>{TIP_TEXT}</Typography>
+      {(selectedCount > 0 || bulkDownloading) && (
+        <PyqBulkActionBar
+          selectedCount={selectedCount}
+          bulkDownloading={bulkDownloading}
+          disabled={busy}
+          onClear={() => dispatch(clearPyqSelection())}
+          onDownload={handleBulkDownload}
+        />
+      )}
     </Box>
   );
 };

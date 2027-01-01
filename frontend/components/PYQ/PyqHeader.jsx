@@ -4,7 +4,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import theme from "../../Themes/theme.jsx";
 import { SHORT_PANEL_QUERY } from "./pyqStyles.js";
 
-const PyqHeader = ({ onBack }) => (
+const PyqHeader = ({ onBack, title = "Download PYQs", subtitle = "" }) => (
   <Box
     sx={{
       display: "flex",
@@ -18,9 +18,21 @@ const PyqHeader = ({ onBack }) => (
     <IconButton aria-label="Back" onClick={onBack} sx={{ color: theme.colors.secondary }}>
       <ArrowBackIcon />
     </IconButton>
-    <Typography variant="h6" sx={{ fontWeight: "bold", color: theme.colors.secondary }}>
-      Download PYQs
-    </Typography>
+    <Box sx={{ minWidth: 0 }}>
+      <Typography
+        variant="h6"
+        noWrap
+        title={title}
+        sx={{ fontWeight: "bold", color: theme.colors.secondary, ...(subtitle && { lineHeight: 1.3 }) }}
+      >
+        {title}
+      </Typography>
+      {subtitle && (
+        <Typography noWrap sx={{ fontSize: "12px", color: theme.colors.textMuted }}>
+          {subtitle}
+        </Typography>
+      )}
+    </Box>
   </Box>
 );
 

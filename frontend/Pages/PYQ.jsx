@@ -19,7 +19,7 @@ import { errorAlertSx } from "../components/PYQ/pyqStyles.js";
 
 const PYQ = () => {
   const dispatch = useDispatch();
-  const { currentStep, catalogLoading, error } = useSelector((state) => state.pyq);
+  const { currentStep, selectedCourse, catalogLoading, error } = useSelector((state) => state.pyq);
 
   useEffect(() => {
     dispatch(loadPyqCatalog());
@@ -42,9 +42,13 @@ const PYQ = () => {
     dispatch(setCurrentPage("home"));
   };
 
+  const courseHeader = currentStep === "results" && selectedCourse
+    ? { title: selectedCourse.subjectName, subtitle: `Previous year papers · ${selectedCourse.subjectCode}` }
+    : {};
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden" }}>
-      <PyqHeader onBack={handleBack} />
+      <PyqHeader onBack={handleBack} {...courseHeader} />
 
       {catalogLoading && <PyqLoading />}
 

@@ -24,17 +24,24 @@ export const errorAlertSx = {
   fontSize: "12px"
 };
 
-export const paginationButtonSx = {
+export const textButtonSx = {
+  flexShrink: 0,
+  minWidth: 0,
+  padding: "4px 8px",
+  fontSize: "12px",
+  fontWeight: 600,
   textTransform: "none",
-  backgroundColor: theme.colors.solid,
-  color: theme.colors.onSolidAccent,
-  "&:hover": {
-    backgroundColor: theme.colors.solidHover
-  },
-  "&.Mui-disabled": {
-    backgroundColor: theme.colors.raised,
-    color: theme.colors.textDisabled
-  }
+  color: theme.colors.primary,
+  "&:hover": { backgroundColor: theme.colors.primaryLight },
+  "&.Mui-disabled": { color: theme.colors.textDisabled, opacity: 0.5 }
+};
+
+export const rowIconButtonSx = {
+  padding: "6px",
+  "& .MuiSvgIcon-root": { color: theme.colors.primary },
+  "&:hover": { backgroundColor: theme.colors.primaryLight },
+  "&.Mui-disabled": { opacity: 0.5 },
+  "&.Mui-disabled .MuiSvgIcon-root": { color: theme.colors.textDisabled }
 };
 
 export const successSnackbarAlertSx = snackbarAlertSx.success;
@@ -46,11 +53,6 @@ export const emptyStateSx = {
   color: theme.colors.textSoft,
   textAlign: "center",
   marginTop: "20px"
-};
-
-export const checkboxSx = {
-  color: theme.colors.primary,
-  "&.Mui-checked": { color: theme.colors.primary }
 };
 
 export const LOADING_TEXT = "fetching resources from library";

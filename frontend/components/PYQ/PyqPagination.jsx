@@ -3,7 +3,7 @@ import { Box, Button, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { loadMorePyqs, selectPyqPage, showPyqPage } from "../../redux/pyqSlice.js";
 import theme from "../../Themes/theme.jsx";
-import { SHORT_PANEL_QUERY, paginationButtonSx } from "./pyqStyles.js";
+import { SHORT_PANEL_QUERY, textButtonSx } from "./pyqStyles.js";
 
 const PyqPagination = () => {
   const dispatch = useDispatch();
@@ -19,6 +19,10 @@ const PyqPagination = () => {
   const busy = searchLoading || bulkDownloading || loadingMore;
   const canLoadMore = !resultsComplete && Boolean(nextPageCursor);
   const hasNextPage = page < pageCount || canLoadMore;
+
+  if (page <= 1 && !hasNextPage) {
+    return null;
+  }
 
   const handleNextPage = () => {
     if (busy || !hasNextPage) {
@@ -48,30 +52,30 @@ const PyqPagination = () => {
         gridTemplateColumns: "1fr auto 1fr",
         alignItems: "center",
         gap: "8px",
-        padding: "12px 0 4px",
-        [SHORT_PANEL_QUERY]: { padding: "6px 0 2px" }
+        flexShrink: 0,
+        padding: "6px 0",
+        borderTop: `1px solid ${theme.colors.line}`,
+        [SHORT_PANEL_QUERY]: { padding: "2px 0" }
       }}
     >
       <Button
-        variant="contained"
         size="small"
         onClick={handlePreviousPage}
         disabled={page <= 1 || busy}
-        sx={{ ...paginationButtonSx, justifySelf: "start" }}
+        sx={{ ...textButtonSx, justifySelf: "start" }}
       >
         Previous
       </Button>
 
-      <Typography sx={{ fontSize: "12px", color: theme.colors.secondary, fontWeight: 600 }}>
+      <Typography sx={{ fontSize: "12px", color: theme.colors.textMuted }}>
         {loadingMore ? "Loading..." : `Page ${page}${resultsComplete ? ` of ${pageCount}` : ""}`}
       </Typography>
 
       <Button
-        variant="contained"
         size="small"
         onClick={handleNextPage}
         disabled={busy || !hasNextPage}
-        sx={{ ...paginationButtonSx, justifySelf: "end" }}
+        sx={{ ...textButtonSx, justifySelf: "end" }}
       >
         Next
       </Button>
