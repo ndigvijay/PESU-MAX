@@ -80,7 +80,7 @@ const KnowYourFaculty = () => {
           padding: "12px 0",
         }}
       >
-        <IconButton onClick={handleBack} sx={{ color: theme.colors.secondary }}>
+        <IconButton onClick={handleBack} aria-label="Back" sx={{ color: theme.colors.secondary }}>
           <ArrowBackIcon />
         </IconButton>
         <Typography
