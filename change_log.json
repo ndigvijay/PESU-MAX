@@ -1,6 +1,6 @@
 [
   {
-    "version": "5.0.3",
+    "version": "5.0.4",
     "date": "Jan 1, 2027",
     "feats": [
       "Course Materials shows how many courses, units and classes are selected",
@@ -11,13 +11,31 @@
     "fixes": []
   },
   {
-    "version": "5.0.2",
+    "version": "5.0.3",
     "date": "Jan 1, 2027",
     "feats": [
       "Open PESU MAX from the browser toolbar icon instead of the sidebar, turned on in settings",
       "Redesigned PESU Academy login page that follows your theme and dark mode"
     ],
     "fixes": []
+  },
+  {
+    "version": "5.0.2",
+    "date": "Nov 17, 2026",
+    "feats": [],
+    "fixes": [
+      "New semesters, subjects and GPA are now picked up automatically with a weekly refresh",
+      "Refetch Data updates the semester list and shows why a refetch failed",
+      "Saved semesters and GPA are kept when your PESU Academy session has expired"
+    ]
+  },
+  {
+    "version": "5.0.1",
+    "date": "Nov 8, 2026",
+    "feats": [],
+    "fixes": [
+      "Large Word and PowerPoint files no longer fail to convert to PDF in merged downloads"
+    ]
   },
   {
     "version": "5.0.0",
