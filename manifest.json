@@ -31,6 +31,11 @@
     },
     {
       "matches": ["https://www.pesuacademy.com/*"],
+      "js": ["content/materialTypeFollow.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.pesuacademy.com/*"],
       "css": ["content/hideTopBar.css"],
       "js": ["content/hideTopBarStart.js"],
       "run_at": "document_start"
@@ -86,6 +91,7 @@
         "icons/pesu-max-mark-dark.svg",
         "content/startPageMain.js",
         "content/backNavigationMain.js",
+        "content/materialTypeFollowMain.js",
         "content/csrfSyncMain.js"
       ],
       "matches": ["https://www.pesuacademy.com/*"]

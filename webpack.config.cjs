@@ -29,6 +29,14 @@ module.exports = (env, argv) => {
         import: path.resolve(__dirname, 'src/content/backNavigation/mainWorld.js'),
         filename: 'content/backNavigationMain.js'
       },
+      'content/materialTypeFollow': {
+        import: path.resolve(__dirname, 'src/content/materialTypeFollow/documentStart.js'),
+        filename: 'content/materialTypeFollow.js'
+      },
+      'content/materialTypeFollowMain': {
+        import: path.resolve(__dirname, 'src/content/materialTypeFollow/mainWorld.js'),
+        filename: 'content/materialTypeFollowMain.js'
+      },
       'content/csrfSyncMain': {
         import: path.resolve(__dirname, 'src/content/csrfSync/mainWorld.js'),
         filename: 'content/csrfSyncMain.js'
